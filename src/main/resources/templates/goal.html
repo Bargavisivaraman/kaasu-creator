@@ -9,8 +9,9 @@
     <nav class="navbar" th:replace="~{fragments/nav :: navbar}"></nav>
 
     <div class="container">
-        <!-- Success message -->
+        <!-- Flash messages -->
         <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
         <!-- Create goal form -->
         <div class="card">
@@ -23,7 +24,7 @@
                     </div>
                     <div class="form-group">
                         <label>Target Amount ($)</label>
-                        <input type="number" step="0.01" name="targetAmount" required placeholder="1500.00">
+                        <input type="number" step="0.01" min="0.01" name="targetAmount" required placeholder="1500.00">
                     </div>
                     <div class="form-group">
                         <label>Deadline</label>

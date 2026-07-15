@@ -47,7 +47,22 @@ public class GoalController {
                              @RequestParam String deadline,
                              RedirectAttributes redirectAttributes) {
         Long userId = currentUserService.requireUserId(authentication);
-        LocalDate deadlineDate = LocalDate.parse(deadline);
+
+        // A zero/negative target would blow up the progress math on the goal
+        // page (division by target), so reject it here with a friendly error.
+        if (targetAmount == null || targetAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            redirectAttributes.addFlashAttribute("error", "Target amount must be greater than zero.");
+            return "redirect:/goal";
+        }
+
+        LocalDate deadlineDate;
+        try {
+            deadlineDate = LocalDate.parse(deadline);
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Please pick a valid deadline date.");
+            return "redirect:/goal";
+        }
+
         Goal goal = goalService.createGoal(userId, name, targetAmount, deadlineDate);
         redirectAttributes.addFlashAttribute("success",
             "Goal created! " + goal.getName() + " - roadmap generated.");
