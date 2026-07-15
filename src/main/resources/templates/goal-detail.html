@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Goal Roadmap - Kaasu Creator</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="/dashboard" class="navbar-brand">💸 Kaasu Creator</a>
+        <div class="navbar-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/income">Income</a>
+            <a href="/budget">Expenses</a>
+            <a href="/calculator">Calculator</a>
+            <a href="/profile">Profile</a>
+            <a href="/logout" style="color:var(--accent-pink);">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <a href="/goal" style="display:inline-block;margin-bottom:15px;">← Back to goals</a>
+
+        <!-- Goal summary -->
+        <div class="card">
+            <h2>🎯 <span th:text="${goal.name}">Goal</span></h2>
+            <p style="color:var(--text-secondary);">
+                Target: $<span th:text="${goal.targetAmount}">0</span>
+                by <span th:text="${goal.deadline}">2026-12-31</span>
+            </p>
+
+            <div class="progress-bar">
+                <div class="progress-fill" style="width:0%;"
+                     th:style="'width:' + ${progress} + '%'"></div>
+            </div>
+            <div class="progress-text">
+                $<span th:text="${goal.currentAmount}">0</span> /
+                $<span th:text="${goal.targetAmount}">0</span>
+                (<span th:text="${#numbers.formatDecimal(progress, 1, 1)}">0</span>%)
+            </div>
+        </div>
+
+        <!-- Weekly roadmap -->
+        <div class="card">
+            <h2>🗺️ Weekly Roadmap</h2>
+
+            <div th:if="${#lists.isEmpty(roadmap)}"
+                 style="text-align:center;padding:40px;color:var(--text-secondary);">
+                <p>No roadmap yet for this goal.</p>
+            </div>
+
+            <div th:each="week : ${roadmap}" class="mini-card"
+                 style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <strong>Week <span th:text="${week.weekNumber}">1</span></strong>
+                    <span style="color:var(--text-secondary);margin-left:10px;">
+                        Save $<span th:text="${week.targetAmount}">0</span>
+                    </span>
+                </div>
+                <span th:text="${week.status}"
+                      th:style="${week.status == 'completed'}
+                                ? 'color:var(--green, #22c55e);font-weight:600;'
+                                : 'color:var(--text-secondary);'">pending</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kaasu-chan mascot -->
+    <div class="kaasu-mascot">
+        💁‍♀️
+        <div class="kaasu-speech">
+            <strong>Kaasu-chan:</strong><br>
+            "One week at a time — you've got this!"
+        </div>
+    </div>
+</body>
+</html>
