@@ -20,12 +20,19 @@ aims to follow [Semantic Versioning](https://semver.org/).
 * Project documentation: README, CONTRIBUTING, SECURITY policy, and issue / PR templates
 
 ### Changed
+* The navbar is a shared Thymeleaf fragment (it had drifted across ten copies) and now
+  links Timesheet and Goals from every page
 * Extracted the Gemini API call and the financial calculators out of their controllers into services
 * Consolidated the duplicated current-user lookup across all controllers into `CurrentUserService`
 * Default error responses no longer expose messages or stack traces
 * Logging defaults lowered to `INFO`
 
 ### Fixed
+* The timesheet page failed with a 500 on every request due to a malformed Thymeleaf expression
+* GET /goal/view failed with a 500 because the goal-detail template was missing; the weekly
+  roadmap now has a page, linked from each goal card and the navbar
+* Goal creation rejects zero/negative targets (which broke the goals page's progress math)
+  and malformed deadlines with friendly errors instead of 500s
 * Ownership checks on goal view / add-savings, expense deletion, and job deletion (IDOR)
 * Timesheet entries remain visible in history after their job is deleted (LEFT JOIN)
 * Null-safe parsing of Gemini responses and of a goal's deadline
