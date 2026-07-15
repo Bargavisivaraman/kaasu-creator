@@ -387,7 +387,7 @@
             </div>
             <div class="summary-item">
                 <h3>Total Earned</h3>
-                <p th:text="'$' + #numbers.formatDecimal(totalEarned, 1, 2)">$0.00</p>
+                <p th:text="'$' + ${#numbers.formatDecimal(totalEarned, 1, 2)}">$0.00</p>
             </div>
         </div>
 
