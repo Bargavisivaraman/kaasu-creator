@@ -55,10 +55,14 @@
             <div th:each="goal : ${goals}" class="mini-card" style="margin-bottom:15px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                     <div>
-                        <h3 th:text="${goal.name}" style="margin:0;">Goal Name</h3>
+                        <h3 style="margin:0;">
+                            <a th:href="@{/goal/view(goalId=${goal.id})}" th:text="${goal.name}"
+                               style="color:inherit;">Goal Name</a>
+                        </h3>
                         <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:5px;">
                             Target: $<span th:text="${goal.targetAmount}">0</span> by
                             <span th:text="${goal.deadline}">2024-12-31</span>
+                            · <a th:href="@{/goal/view(goalId=${goal.id})}">View roadmap →</a>
                         </p>
                     </div>
                     <div>
