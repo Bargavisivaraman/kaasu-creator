@@ -36,7 +36,24 @@ public class GoalController {
     @GetMapping("/goal")
     public String showGoalPage(Authentication authentication, Model model) {
         Long userId = currentUserService.requireUserId(authentication);
-        model.addAttribute("goals", goalService.getGoalsByUser(userId));
+        java.util.List<Goal> goals = goalService.getGoalsByUser(userId);
+
+        // Progress percentages are computed here (with a zero-target guard)
+        // instead of in the template: BigDecimal math in Thymeleaf expressions
+        // is fragile, and a legacy zero-target row would 500 the whole page.
+        java.util.Map<Long, BigDecimal> progressByGoal = new java.util.HashMap<>();
+        for (Goal g : goals) {
+            BigDecimal pct = BigDecimal.ZERO;
+            if (g.getTargetAmount() != null && g.getTargetAmount().compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal current = g.getCurrentAmount() != null ? g.getCurrentAmount() : BigDecimal.ZERO;
+                pct = current.multiply(new BigDecimal("100"))
+                        .divide(g.getTargetAmount(), 1, java.math.RoundingMode.HALF_UP);
+            }
+            progressByGoal.put(g.getId(), pct);
+        }
+
+        model.addAttribute("goals", goals);
+        model.addAttribute("progressByGoal", progressByGoal);
         return "goal";
     }
 

@@ -67,15 +67,15 @@
                     </div>
                 </div>
 
-                <!-- Progress bar -->
+                <!-- Progress bar (percentage precomputed by the controller) -->
                 <div class="progress-bar">
                     <div class="progress-fill" style="width:0%;"
-                         th:style="'width:' + ${goal.currentAmount.divide(goal.targetAmount, 4, T(java.math.RoundingMode).HALF_UP).multiply(new java.math.BigDecimal('100'))} + '%'">
+                         th:style="'width:' + ${progressByGoal[goal.id]} + '%'">
                     </div>
                 </div>
                 <div class="progress-text">
                     $<span th:text="${goal.currentAmount}">0</span> / $<span th:text="${goal.targetAmount}">0</span>
-                    (<span th:text="${goal.currentAmount.divide(goal.targetAmount, 4, T(java.math.RoundingMode).HALF_UP).multiply(new java.math.BigDecimal('100')).setScale(1)}">0</span>%)
+                    (<span th:text="${progressByGoal[goal.id]}">0</span>%)
                 </div>
             </div>
         </div>
