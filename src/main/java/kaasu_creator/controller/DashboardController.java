@@ -56,9 +56,10 @@ public class DashboardController {
     }
 
     @PostMapping("/dashboard/delete-account")
-    public String deleteAccount(Authentication authentication, RedirectAttributes redirectAttributes) {
+    public String deleteAccount(Authentication authentication) {
         currentUserService.deleteCurrentUser(authentication);
-        redirectAttributes.addFlashAttribute("message", "Account deleted successfully.");
+        // login.html shows its confirmation off the ?deleted param; the
+        // "message" flash it used to set here was never rendered anywhere.
         return "redirect:/login?deleted";
     }
 }
