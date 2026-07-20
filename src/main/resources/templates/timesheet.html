@@ -312,7 +312,7 @@
                     <tbody>
                         <tr th:each="job : ${jobs}">
                             <td th:text="${job.jobName}">Job</td>
-                            <td th:text="'$' + #numbers.formatDecimal(job.hourlyWage, 1, 2)">$0.00</td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(job.hourlyWage, 1, 2)}">$0.00</td>
                             <td th:text="${job.notes != null && !job.notes.isEmpty() ? job.notes : '-'}">Notes</td>
                         </tr>
                     </tbody>
@@ -407,9 +407,9 @@
                     <tbody>
                         <tr th:each="summary : ${jobSummaries}">
                             <td th:text="${summary.jobName}">Job name</td>
-                            <td th:text="'$' + #numbers.formatDecimal(summary.hourlyPay, 1, 2)">$0.00</td>
-                            <td th:text="#numbers.formatDecimal(summary.totalHours, 1, 2)">0.00</td>
-                            <td th:text="'$' + #numbers.formatDecimal(summary.totalEarned, 1, 2)">$0.00</td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(summary.hourlyPay, 1, 2)}">$0.00</td>
+                            <td th:text="${#numbers.formatDecimal(summary.totalHours, 1, 2)}">0.00</td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(summary.totalEarned, 1, 2)}">$0.00</td>
                         </tr>
                     </tbody>
                 </table>
