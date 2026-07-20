@@ -33,6 +33,9 @@
             <div th:if="${param.deleted}" class="flash flash-ok">
                 <span>✓</span><span>Your account has been deleted.</span>
             </div>
+            <div th:if="${success}" class="flash flash-ok">
+                <span>✓</span><span th:text="${success}"></span>
+            </div>
 
             <form th:action="@{/login}" method="post" class="login-form">
                 <div class="login-field">
