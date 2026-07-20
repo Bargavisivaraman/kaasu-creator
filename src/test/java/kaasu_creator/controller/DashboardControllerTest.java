@@ -1,9 +1,12 @@
 package kaasu_creator.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import java.math.BigDecimal;
@@ -44,5 +47,13 @@ class DashboardControllerTest {
                 .andExpect(model().attribute("totalIncome", new BigDecimal("2000")))
                 .andExpect(model().attribute("totalExpenses", new BigDecimal("500")))
                 .andExpect(model().attribute("currentBalance", new BigDecimal("1500")));
+    }
+
+    @Test
+    void deleteAccount_deletesCurrentUserAndRedirectsWithConfirmationParam() throws Exception {
+        mockMvc.perform(post("/dashboard/delete-account"))
+                .andExpect(redirectedUrl("/login?deleted"));
+
+        verify(currentUserService).deleteCurrentUser(any());
     }
 }
