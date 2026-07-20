@@ -28,6 +28,12 @@ aims to follow [Semantic Versioning](https://semver.org/).
 * Logging defaults lowered to `INFO`
 
 ### Fixed
+* Three more malformed timesheet money expressions that only failed once a user had
+  jobs or summaries (Thymeleaf parses lazily, so the empty-page fix missed them)
+* The registration confirmation and the expense-delete rejection flashes were set by
+  controllers but never rendered by their target pages; both are now visible
+* Goal progress is computed in the controller with a zero-target guard, so a legacy
+  zero-target goal row can no longer take down the goals page
 * The timesheet page failed with a 500 on every request due to a malformed Thymeleaf expression
 * GET /goal/view failed with a 500 because the goal-detail template was missing; the weekly
   roadmap now has a page, linked from each goal card and the navbar
