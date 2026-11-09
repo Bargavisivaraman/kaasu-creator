@@ -94,6 +94,19 @@ public class IncomeController {
             @RequestParam BigDecimal hourlyWage,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
+        // A blank name renders an unnamed job and a negative wage turns every
+        // logged hour into negative earnings — reject both up front.
+        if (jobName == null || jobName.isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Please give the job a name.");
+            redirectAttributes.addFlashAttribute("activeTab", "jobs");
+            return "redirect:/income";
+        }
+        if (hourlyWage == null || hourlyWage.compareTo(BigDecimal.ZERO) < 0) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Hourly wage can't be negative.");
+            redirectAttributes.addFlashAttribute("activeTab", "jobs");
+            return "redirect:/income";
+        }
+
         try {
             Long userId = getUserId(authentication);
             Job job = new Job();
