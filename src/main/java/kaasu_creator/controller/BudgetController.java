@@ -46,7 +46,19 @@ public class BudgetController {
                              @RequestParam BigDecimal amount,
                              RedirectAttributes redirectAttributes) {
         Long userId = currentUserService.requireUserId(authentication);
-        budgetService.addExpense(userId, title, category, amount);
+
+        // A zero/negative amount silently corrupts the dashboard balance math,
+        // and a blank title renders an empty row — reject both with a flash.
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            redirectAttributes.addFlashAttribute("error", "Amount must be greater than zero.");
+            return "redirect:/budget";
+        }
+        if (title == null || title.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Please give the expense a title.");
+            return "redirect:/budget";
+        }
+
+        budgetService.addExpense(userId, title.trim(), category, amount);
         redirectAttributes.addFlashAttribute("success", "Expense added!");
         return "redirect:/budget";
     }
