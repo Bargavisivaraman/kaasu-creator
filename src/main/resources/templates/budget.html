@@ -54,6 +54,7 @@
         <div class="b-card">
             <div class="b-card-header">
                 <h2 class="b-card-title">📋 All Expenses</h2>
+                <a href="/budget/export" class="btn" style="text-decoration:none; font-size:0.85rem; padding:8px 14px;">⬇ Export CSV</a>
                 <span class="b-total" th:if="${not #lists.isEmpty(expenses)}">
                     Total: <strong th:text="'$' + ${#numbers.formatDecimal(total,1,2)}">$0.00</strong>
                 </span>

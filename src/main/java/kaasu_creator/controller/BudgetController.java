@@ -10,8 +10,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+
+import kaasu_creator.model.Expense;
 import kaasu_creator.service.BudgetService;
 import kaasu_creator.service.CurrentUserService;
+import kaasu_creator.util.Csv;
 
 /**
  * BudgetController - handles expense tracking.
@@ -61,6 +67,20 @@ public class BudgetController {
         budgetService.addExpense(userId, title.trim(), category, amount);
         redirectAttributes.addFlashAttribute("success", "Expense added!");
         return "redirect:/budget";
+    }
+
+
+    @GetMapping("/budget/export")
+    public ResponseEntity<String> exportExpenses(Authentication authentication) {
+        Long userId = currentUserService.requireUserId(authentication);
+        StringBuilder csv = new StringBuilder(Csv.row("Title", "Category", "Amount", "Date"));
+        for (Expense e : budgetService.getExpensesByUser(userId)) {
+            csv.append(Csv.row(e.getTitle(), e.getCategory(), e.getAmount(), e.getDate()));
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"expenses.csv\"")
+                .body(csv.toString());
     }
 
     @PostMapping("/budget/delete")
