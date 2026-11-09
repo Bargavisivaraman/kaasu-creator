@@ -121,7 +121,10 @@ public String showTimesheet(Authentication authentication, Model model) {
                 Job job = optionalJob.get();
                 BigDecimal hours = new BigDecimal(hoursValue).setScale(2, RoundingMode.HALF_UP);
                 
-                if (hours.compareTo(BigDecimal.ZERO) <= 0) {
+                // Skip impossible rows the same way as empty ones: no negative
+                // or zero hours, and no more than 24 in a single day.
+                if (hours.compareTo(BigDecimal.ZERO) <= 0
+                        || hours.compareTo(new BigDecimal("24")) > 0) {
                     continue;
                 }
 
