@@ -1,0 +1,82 @@
+package kaasu_creator.controller;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import kaasu_creator.dao.UserDao;
+import kaasu_creator.model.User;
+import kaasu_creator.service.CurrentUserService;
+import kaasu_creator.service.IncomeService;
+import kaasu_creator.service.JobService;
+import kaasu_creator.service.TimesheetService;
+
+/**
+ * Verifies income job-save validation: blank names and negative wages redirect
+ * with an error flash and never reach the service.
+ */
+@WebMvcTest(IncomeController.class)
+@AutoConfigureMockMvc(addFilters = false)
+class IncomeControllerValidationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean private JobService jobService;
+    @MockBean private IncomeService incomeService;
+    @MockBean private TimesheetService timesheetService;
+    @MockBean private UserDao userDao;
+    @MockBean private CurrentUserService currentUserService;
+
+    @BeforeEach
+    void auth() {
+        when(currentUserService.requireUser(any()))
+                .thenReturn(new User(1L, "Tester", "t@example.com", "hash", null));
+        when(currentUserService.requireUserId(any())).thenReturn(1L);
+    }
+
+    @Test
+    void blankJobName_isRejected() throws Exception {
+        mockMvc.perform(post("/income/job/save")
+                        .param("jobName", "   ")
+                        .param("hourlyWage", "20.00"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        verify(jobService, never()).addJob(any());
+    }
+
+    @Test
+    void negativeWage_isRejected() throws Exception {
+        mockMvc.perform(post("/income/job/save")
+                        .param("jobName", "Barista")
+                        .param("hourlyWage", "-5"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        verify(jobService, never()).addJob(any());
+    }
+
+    @Test
+    void validJob_isSaved() throws Exception {
+        mockMvc.perform(post("/income/job/save")
+                        .param("jobName", "Barista")
+                        .param("hourlyWage", "21.50"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        verify(jobService).addJob(any());
+    }
+}
