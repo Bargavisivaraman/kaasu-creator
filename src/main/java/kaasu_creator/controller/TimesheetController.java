@@ -13,8 +13,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+
 import kaasu_creator.model.Job;
 import kaasu_creator.model.TimesheetEntry;
+import kaasu_creator.util.Csv;
 import kaasu_creator.service.CurrentUserService;
 import kaasu_creator.service.JobService;
 import kaasu_creator.service.TimesheetService;
@@ -152,6 +157,22 @@ public String showTimesheet(Authentication authentication, Model model) {
         }
 
         return "redirect:/timesheet";
+    }
+
+
+    @GetMapping("/timesheet/export")
+    public ResponseEntity<String> exportTimesheet(Authentication authentication) {
+        Long userId = getUserId(authentication);
+        StringBuilder csv = new StringBuilder(
+                Csv.row("Date", "Job", "Hours", "Hourly Wage", "Earned", "Notes"));
+        for (TimesheetEntry e : timesheetService.getEntriesByUser(userId)) {
+            csv.append(Csv.row(e.getWorkDate(), e.getJobName(), e.getHoursWorked(),
+                    e.getHourlyWage(), e.getEarnedAmount(), e.getNotes()));
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"timesheet.csv\"")
+                .body(csv.toString());
     }
 
     @PostMapping("/timesheet/entry/delete")

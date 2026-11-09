@@ -419,6 +419,7 @@
         <!-- Saved Timesheet Entries -->
         <div class="saved-card">
             <h2>Saved Timesheet Entries</h2>
+            <a href="/timesheet/export" class="btn" style="text-decoration:none; font-size:0.85rem; padding:8px 14px; display:inline-block; margin-bottom:12px;">⬇ Export CSV</a>
             <div th:if="${#lists.isEmpty(entries)}" class="empty-state">
                 <div style="font-size:2.5rem; margin-bottom:16px;">📋</div>
                 <p>No saved entries yet. Use the form above to log your work hours.</p>
