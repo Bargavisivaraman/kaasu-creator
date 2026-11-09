@@ -25,7 +25,8 @@ class AuthorizationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/dashboard", "/budget", "/goal", "/income", "/timesheet",
-            "/profile", "/financial-calculator", "/ai-roadmap"})
+            "/profile", "/financial-calculator", "/ai-roadmap",
+            "/budget/export", "/timesheet/export"})
     void protectedRoute_redirectsAnonymousToLogin(String path) throws Exception {
         mockMvc.perform(get(path))
                 .andExpect(status().is3xxRedirection())
