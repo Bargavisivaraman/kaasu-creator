@@ -67,4 +67,24 @@ class GeminiRoadmapServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("not configured");
     }
+
+    @Test
+    void generateRoadmap_neverLeaksApiKeyWhenRequestFails() {
+        // The roadmap page renders the exception message, and transport errors
+        // embed the request URL — so the key must never ride in the URL and
+        // no message in the chain may contain it.
+        GeminiRoadmapService failing = new GeminiRoadmapService(new ObjectMapper(),
+                "super-secret-api-key", "gemini-1.5-flash",
+                "https://example.invalid/models", 500, 500);
+
+        assertThatThrownBy(() -> failing.generateRoadmap(
+                new BigDecimal("3000"), new BigDecimal("2000"), null, null))
+                .isInstanceOf(IllegalStateException.class)
+                .satisfies(ex -> {
+                    for (Throwable t = ex; t != null; t = t.getCause()) {
+                        assertThat(String.valueOf(t.getMessage()))
+                                .doesNotContain("super-secret-api-key");
+                    }
+                });
+    }
 }
