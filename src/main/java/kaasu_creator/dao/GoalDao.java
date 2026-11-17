@@ -1,9 +1,12 @@
 package kaasu_creator.dao;
 
+import java.sql.PreparedStatement;
 import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import kaasu_creator.model.Goal;
@@ -31,10 +34,25 @@ public class GoalDao {
         );
     };
 
-    // INSERT a new goal
+    // INSERT a new goal and populate its generated id. Callers (roadmap
+    // generation) need the id right after saving; without the key holder the
+    // goal's id stayed null and every roadmap row failed its NOT NULL goal_id.
     public void save(Goal goal) {
         String sql = "INSERT INTO goals (user_id, name, target_amount, current_amount, deadline) VALUES (?, ?, ?, ?, ?)";
-        jdbc.update(sql, goal.getUserId(), goal.getName(), goal.getTargetAmount(), goal.getCurrentAmount(), goal.getDeadline());
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbc.update(con -> {
+            PreparedStatement ps = con.prepareStatement(sql, new String[] {"id"});
+            ps.setLong(1, goal.getUserId());
+            ps.setString(2, goal.getName());
+            ps.setBigDecimal(3, goal.getTargetAmount());
+            ps.setBigDecimal(4, goal.getCurrentAmount());
+            ps.setObject(5, goal.getDeadline());
+            return ps;
+        }, keyHolder);
+        Number id = keyHolder.getKey();
+        if (id != null) {
+            goal.setId(id.longValue());
+        }
     }
 
     // FIND all goals for a specific user
