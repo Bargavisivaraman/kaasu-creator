@@ -55,6 +55,18 @@ class GoalDaoTest {
     }
 
     @Test
+    void save_populatesGeneratedId() {
+        Goal goal = newGoal();
+
+        goalDao.save(goal);
+
+        // Roadmap generation runs right after save and inserts rows keyed on
+        // the goal's id, so save must hand the generated key back.
+        assertThat(goal.getId()).isNotNull();
+        assertThat(goalDao.findById(goal.getId()).getName()).isEqualTo("Laptop");
+    }
+
+    @Test
     void addToCurrentAmount_incrementsSavings() {
         goalDao.save(newGoal());
         Long goalId = goalDao.findByUserId(userId).get(0).getId();
