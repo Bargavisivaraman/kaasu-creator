@@ -76,4 +76,57 @@ class GoalControllerValidationTest {
 
         verify(goalService, never()).createGoal(any(), any(), any(), any());
     }
+
+    @Test
+    void blankName_isRejected() throws Exception {
+        auth();
+        mockMvc.perform(post("/goal/create")
+                        .param("name", "   ")
+                        .param("targetAmount", "1500")
+                        .param("deadline", "2026-12-31"))
+                .andExpect(redirectedUrl("/goal"))
+                .andExpect(flash().attributeExists("error"));
+
+        verify(goalService, never()).createGoal(any(), any(), any(), any());
+    }
+
+    @Test
+    void zeroSavingsAmount_isRejected() throws Exception {
+        auth();
+        mockMvc.perform(post("/goal/add-savings")
+                        .param("goalId", "1")
+                        .param("amount", "0"))
+                .andExpect(redirectedUrl("/goal"))
+                .andExpect(flash().attributeExists("error"));
+
+        verify(goalService, never()).addSavings(any(), any());
+    }
+
+    @Test
+    void negativeSavingsAmount_isRejected() throws Exception {
+        auth();
+        mockMvc.perform(post("/goal/add-savings")
+                        .param("goalId", "1")
+                        .param("amount", "-25"))
+                .andExpect(redirectedUrl("/goal"))
+                .andExpect(flash().attributeExists("error"));
+
+        verify(goalService, never()).addSavings(any(), any());
+    }
+
+    @Test
+    void positiveSavingsAmount_onOwnGoal_isAdded() throws Exception {
+        auth();
+        when(goalService.getGoalById(1L)).thenReturn(new kaasu_creator.model.Goal(
+                1L, 1L, "Laptop", new java.math.BigDecimal("1000"),
+                java.math.BigDecimal.ZERO, java.time.LocalDate.now().plusWeeks(8), null));
+
+        mockMvc.perform(post("/goal/add-savings")
+                        .param("goalId", "1")
+                        .param("amount", "50"))
+                .andExpect(redirectedUrl("/goal"))
+                .andExpect(flash().attributeExists("success"));
+
+        verify(goalService).addSavings(1L, new java.math.BigDecimal("50"));
+    }
 }
