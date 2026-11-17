@@ -79,4 +79,56 @@ class IncomeControllerValidationTest {
 
         verify(jobService).addJob(any());
     }
+
+    @Test
+    void workEntryWithNegativeHours_isRejected() throws Exception {
+        mockMvc.perform(post("/income/work/save")
+                        .param("jobId", "7")
+                        .param("workDate", "2026-11-16")
+                        .param("hoursWorked", "-3"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        verify(timesheetService, never()).save(any());
+    }
+
+    @Test
+    void workEntryWithZeroHours_isRejected() throws Exception {
+        mockMvc.perform(post("/income/work/save")
+                        .param("jobId", "7")
+                        .param("workDate", "2026-11-16")
+                        .param("hoursWorked", "0"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        verify(timesheetService, never()).save(any());
+    }
+
+    @Test
+    void workEntryOver24Hours_isRejected() throws Exception {
+        mockMvc.perform(post("/income/work/save")
+                        .param("jobId", "7")
+                        .param("workDate", "2026-11-16")
+                        .param("hoursWorked", "25"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        verify(timesheetService, never()).save(any());
+    }
+
+    @Test
+    void validWorkEntry_isSaved() throws Exception {
+        when(jobService.getJobByIdAndUser(7L, 1L)).thenReturn(java.util.Optional.of(
+                new kaasu_creator.model.Job(7L, 1L, "Barista",
+                        new java.math.BigDecimal("20.00"), "", null)));
+
+        mockMvc.perform(post("/income/work/save")
+                        .param("jobId", "7")
+                        .param("workDate", "2026-11-16")
+                        .param("hoursWorked", "6.5"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        verify(timesheetService).save(any());
+    }
 }
