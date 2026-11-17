@@ -32,6 +32,15 @@ aims to follow [Semantic Versioning](https://semver.org/).
 * Logging defaults lowered to `INFO`
 
 ### Fixed
+* Goal creation persists its weekly roadmap again: the goal insert discarded the
+  generated id, so every roadmap row hit the NOT NULL goal_id constraint and
+  creating a goal 500'd after the goal row was already written (and no roadmap
+  was ever saved); the save now returns the generated key
+* Logging work from the income page rejects zero/negative hours and rows over
+  24h/day, matching the timesheet page's row checks (negative hours silently
+  produced negative earnings in the totals)
+* Adding savings to a goal rejects zero/negative amounts, and goal creation
+  rejects blank names, with friendly errors
 * Three more malformed timesheet money expressions that only failed once a user had
   jobs or summaries (Thymeleaf parses lazily, so the empty-page fix missed them)
 * The registration confirmation and the expense-delete rejection flashes were set by
@@ -49,6 +58,10 @@ aims to follow [Semantic Versioning](https://semver.org/).
 * Removed hardcoded database credentials in favor of environment variables
 
 ### Security
+* The Gemini API key now travels in the `x-goog-api-key` header instead of the
+  request URL: transport errors embed the URL in their message, which the
+  roadmap page renders, so a network hiccup could print the key to any
+  logged-in user; failed calls are also wrapped in a sanitized error
 * Re-enabled CSRF protection; all POST forms use `th:action` and carry a token
 * Scrubbed a leaked database password from the source tree
 * Added a private vulnerability reporting policy
