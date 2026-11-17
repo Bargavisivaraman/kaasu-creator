@@ -65,6 +65,12 @@ public class GoalController {
                              RedirectAttributes redirectAttributes) {
         Long userId = currentUserService.requireUserId(authentication);
 
+        // A blank name renders an unnamed goal card — reject it up front.
+        if (name == null || name.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Please give the goal a name.");
+            return "redirect:/goal";
+        }
+
         // A zero/negative target would blow up the progress math on the goal
         // page (division by target), so reject it here with a friendly error.
         if (targetAmount == null || targetAmount.compareTo(BigDecimal.ZERO) <= 0) {
@@ -80,7 +86,7 @@ public class GoalController {
             return "redirect:/goal";
         }
 
-        Goal goal = goalService.createGoal(userId, name, targetAmount, deadlineDate);
+        Goal goal = goalService.createGoal(userId, name.trim(), targetAmount, deadlineDate);
         redirectAttributes.addFlashAttribute("success",
             "Goal created! " + goal.getName() + " - roadmap generated.");
         return "redirect:/goal";
@@ -92,6 +98,14 @@ public class GoalController {
                              @RequestParam BigDecimal amount,
                              RedirectAttributes redirectAttributes) {
         Long userId = currentUserService.requireUserId(authentication);
+
+        // A zero/negative "savings" entry would silently walk the goal's
+        // progress backwards — reject it like the other money inputs.
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            redirectAttributes.addFlashAttribute("error", "Savings amount must be greater than zero.");
+            return "redirect:/goal";
+        }
+
         if (!ownsGoal(goalId, userId)) {
             redirectAttributes.addFlashAttribute("error", "Goal not found.");
             return "redirect:/goal";
