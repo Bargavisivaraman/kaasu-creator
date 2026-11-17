@@ -155,6 +155,16 @@ public class IncomeController {
             @RequestParam(required = false) String notes,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
+        // Zero/negative hours turn into zero or negative earnings and anything
+        // over 24 can't fit in a day — mirror the timesheet page's row checks.
+        if (hoursWorked == null || hoursWorked.compareTo(BigDecimal.ZERO) <= 0
+                || hoursWorked.compareTo(new BigDecimal("24")) > 0) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Hours worked must be between 0 and 24.");
+            redirectAttributes.addFlashAttribute("activeTab", "log");
+            return "redirect:/income";
+        }
+
         try {
             Long userId = getUserId(authentication);
 
