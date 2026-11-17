@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -95,11 +96,20 @@ public class GeminiRoadmapService {
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        // The key travels in a header, never in the URL: RestTemplate puts the
+        // request URL into transport-error messages, which the roadmap page
+        // renders, so a ?key= query param leaked the API key on any I/O error.
+        headers.set("x-goog-api-key", apiKey);
 
-        String apiUrl = baseUrl + "/" + model + ":generateContent?key=" + apiKey;
+        String apiUrl = baseUrl + "/" + model + ":generateContent";
 
-        ResponseEntity<String> response = restTemplate.exchange(
-            apiUrl, HttpMethod.POST, new HttpEntity<>(requestBody, headers), String.class);
+        ResponseEntity<String> response;
+        try {
+            response = restTemplate.exchange(
+                apiUrl, HttpMethod.POST, new HttpEntity<>(requestBody, headers), String.class);
+        } catch (RestClientException e) {
+            throw new IllegalStateException("Could not reach the Gemini API", e);
+        }
 
         return parseRoadmap(response.getBody());
     }
