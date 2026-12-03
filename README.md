@@ -14,6 +14,10 @@ Built with Spring Boot 3.5 and Java 21, backed by Supabase PostgreSQL.
 
 * **Income tracking** with precise `BigDecimal` money math (regular and extra income)
 * **Budget planner** with category breakdown and a budget ratio calculator
+* **Spending insights** per month: category bars, month-over-month trend, and a
+  top-category callout, browsable back through past months
+* **CSV exports** of expenses, the timesheet, and the monthly category breakdown,
+  quoted per RFC 4180 with spreadsheet formula prefixes neutralized
 * **Timesheet** for logging jobs and work hours
 * **Savings goals** with progress and add-savings actions
 * **Financial calculators** for compound interest and savings goal projections
