@@ -19,28 +19,53 @@
             </p>
         </div>
 
-        <!-- Empty state: no expenses logged this month -->
+        <!-- Month navigation: step back through past months; "next" only
+             appears while browsing the past, since the current month is the
+             newest there is. -->
+        <div style="display:flex;justify-content:center;align-items:center;gap:15px;margin-bottom:25px;flex-wrap:wrap;">
+            <a class="btn-pink" style="text-decoration:none;"
+               th:href="@{/insights(month=${prevMonth})}">
+                ← <span th:text="${prevMonthLabel}">Last month</span>
+            </a>
+            <a class="btn-pink" style="text-decoration:none;" th:if="${nextMonth != null}"
+               th:href="@{/insights(month=${nextMonth})}">
+                <span th:text="${nextMonthLabel}">Next month</span> →
+            </a>
+            <a th:if="${!isCurrentMonth}" href="/insights"
+               style="color:var(--text-secondary);text-decoration:underline;">
+                Jump to current month
+            </a>
+        </div>
+
+        <!-- Empty state: no expenses logged in the selected month -->
         <div class="card insights-empty" th:if="${!hasExpenses}">
             <div style="font-size:3rem;margin-bottom:15px;">🌸</div>
-            <h2>No expenses this month yet!</h2>
-            <p style="color:var(--text-secondary);margin-top:10px;">
+            <h2 th:if="${isCurrentMonth}">No expenses this month yet!</h2>
+            <h2 th:unless="${isCurrentMonth}">
+                No expenses in <span th:text="${monthLabel}">that month</span>
+            </h2>
+            <p style="color:var(--text-secondary);margin-top:10px;" th:if="${isCurrentMonth}">
                 Kaasu-chan is impressed by your restraint~ Once you log an expense,
                 your category breakdown and monthly trends will bloom here.
             </p>
-            <a href="/budget" class="btn-pink" style="display:inline-block;margin-top:20px;text-decoration:none;">Add an Expense →</a>
+            <p style="color:var(--text-secondary);margin-top:10px;" th:unless="${isCurrentMonth}">
+                Nothing was logged that month. Use the arrows above to browse
+                a different month.
+            </p>
+            <a href="/budget" class="btn-pink" style="display:inline-block;margin-top:20px;text-decoration:none;" th:if="${isCurrentMonth}">Add an Expense →</a>
         </div>
 
         <div th:if="${hasExpenses}">
             <!-- Month summary stats -->
             <div class="card" style="margin-bottom:30px;">
-                <h2>This Month at a Glance</h2>
+                <h2><span th:text="${monthLabel}">This Month</span> at a Glance</h2>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:20px;">
                     <div class="insight-stat">
                         <div style="font-size:1.8rem;">💸</div>
                         <div class="stat-value">
                             $<span th:text="${#numbers.formatDecimal(thisMonthTotal, 1, 2)}">0.00</span>
                         </div>
-                        <div class="stat-label">Spent this month</div>
+                        <div class="stat-label">Spent in <span th:text="${monthLabel}">this month</span></div>
                     </div>
 
                     <div class="insight-stat">
@@ -54,10 +79,10 @@
                         </div>
                         <div class="stat-value" th:if="${changePercent == null}">—</div>
                         <div class="stat-label" th:if="${changePercent != null}">
-                            vs last month ($<span th:text="${#numbers.formatDecimal(lastMonthTotal, 1, 2)}">0.00</span>)
+                            vs <span th:text="${prevMonthLabel}">last month</span> ($<span th:text="${#numbers.formatDecimal(lastMonthTotal, 1, 2)}">0.00</span>)
                         </div>
                         <div class="stat-label" th:if="${changePercent == null}">
-                            Nothing spent last month
+                            Nothing spent in <span th:text="${prevMonthLabel}">the month before</span>
                         </div>
                     </div>
 
@@ -75,7 +100,7 @@
                     <div class="insight-stat">
                         <div style="font-size:1.8rem;">🧾</div>
                         <div class="stat-value" th:text="${expenseCount}">0</div>
-                        <div class="stat-label">Expenses logged this month</div>
+                        <div class="stat-label">Expenses logged</div>
                     </div>
                 </div>
             </div>

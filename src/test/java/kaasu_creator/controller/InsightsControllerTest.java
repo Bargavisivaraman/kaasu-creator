@@ -91,7 +91,7 @@ class InsightsControllerTest {
                 // No percentage when last month was $0: nothing to divide by.
                 .andExpect(model().attribute("changePercent", Matchers.nullValue()))
                 .andExpect(model().attribute("trend", "up"))
-                .andExpect(content().string(Matchers.containsString("Nothing spent last month")));
+                .andExpect(content().string(Matchers.containsString("Nothing spent in")));
     }
 
     @Test

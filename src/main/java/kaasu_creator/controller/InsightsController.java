@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
 
@@ -11,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import kaasu_creator.model.CategorySpend;
 import kaasu_creator.service.CurrentUserService;
@@ -40,11 +42,15 @@ public class InsightsController {
     }
 
     @GetMapping("/insights")
-    public String showInsights(Authentication authentication, Model model) {
+    public String showInsights(Authentication authentication,
+                               @RequestParam(name = "month", required = false) String monthParam,
+                               Model model) {
         Long userId = currentUserService.requireUserId(authentication);
 
-        YearMonth thisMonth = YearMonth.now();
+        YearMonth currentMonth = YearMonth.now();
+        YearMonth thisMonth = parseMonth(monthParam, currentMonth);
         YearMonth lastMonth = thisMonth.minusMonths(1);
+        boolean isCurrentMonth = thisMonth.equals(currentMonth);
 
         List<CategorySpend> categorySpends = insightsService.getCategorySpending(userId, thisMonth);
         BigDecimal thisMonthTotal = insightsService.getMonthTotal(userId, thisMonth);
@@ -91,6 +97,32 @@ public class InsightsController {
         model.addAttribute("changePercent", changePercent);
         model.addAttribute("changeAbs", changePercent == null ? null : changePercent.abs());
         model.addAttribute("trend", trend);
+
+        // Month navigation. "Next" only exists while browsing the past: the
+        // current month has no future data to page into.
+        model.addAttribute("selectedMonth", thisMonth.toString());
+        model.addAttribute("isCurrentMonth", isCurrentMonth);
+        model.addAttribute("prevMonth", lastMonth.toString());
+        model.addAttribute("prevMonthLabel", lastMonth.format(MONTH_LABEL));
+        model.addAttribute("nextMonth", isCurrentMonth ? null : thisMonth.plusMonths(1).toString());
+        model.addAttribute("nextMonthLabel", isCurrentMonth ? null : thisMonth.plusMonths(1).format(MONTH_LABEL));
         return "insights";
+    }
+
+    /**
+     * Parses a ?month=YYYY-MM query value. Anything unparseable falls back to
+     * the current month, and future months are clamped to the current one so
+     * the page never claims to know about money not yet spent.
+     */
+    private static YearMonth parseMonth(String raw, YearMonth currentMonth) {
+        if (raw == null || raw.isBlank()) {
+            return currentMonth;
+        }
+        try {
+            YearMonth parsed = YearMonth.parse(raw.trim());
+            return parsed.isAfter(currentMonth) ? currentMonth : parsed;
+        } catch (DateTimeParseException e) {
+            return currentMonth;
+        }
     }
 }
