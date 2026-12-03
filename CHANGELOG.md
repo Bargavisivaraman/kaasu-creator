@@ -7,6 +7,12 @@ aims to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+* Month navigation on the Spending Insights page (`/insights?month=YYYY-MM`):
+  previous/next arrows and a jump-to-current link browse past months, with
+  month-aware labels and empty states; unparseable values fall back to the
+  current month and future months are clamped to it
+* CSV export of the monthly category breakdown (`/insights/export?month=YYYY-MM`),
+  one row per category plus a month-total row, login-required like the other exports
 * Spending Insights page (`/insights`, linked from the navbar and dashboard):
   current-month spending by category as pure-CSS bars, month-over-month total
   with an up/down indicator (guarded when last month is $0), a top-category
@@ -28,6 +34,9 @@ aims to follow [Semantic Versioning](https://semver.org/).
 * Project documentation: README, CONTRIBUTING, SECURITY policy, and issue / PR templates
 
 ### Changed
+* The DAOs select explicit column lists matching their row mappers instead of
+  `SELECT *`, and the copy-pasted `@SuppressWarnings("unchecked")` annotations
+  (which masked nothing) are gone
 * The navbar is a shared Thymeleaf fragment (it had drifted across ten copies) and now
   links Timesheet and Goals from every page
 * Extracted the Gemini API call and the financial calculators out of their controllers into services
@@ -36,6 +45,10 @@ aims to follow [Semantic Versioning](https://semver.org/).
 * Logging defaults lowered to `INFO`
 
 ### Fixed
+* Expense categories are normalized server-side to the set the form offers:
+  the `<select>` only constrains the browser, so a crafted POST could store a
+  blank, oversized, or formula-looking category that polluted the insights
+  grouping; unknown values now land in `Other`
 * CSV exports neutralize spreadsheet formula prefixes (`=`, `+`, `@`, and
   non-numeric `-`) with a leading apostrophe, so a title like `=HYPERLINK(...)`
   renders as text instead of executing when the file opens in Excel or Sheets
