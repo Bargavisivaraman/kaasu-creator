@@ -8,6 +8,9 @@ import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import kaasu_creator.model.CategorySpend;
 import kaasu_creator.service.CurrentUserService;
 import kaasu_creator.service.InsightsService;
+import kaasu_creator.util.Csv;
 
 /**
  * InsightsController - the spending-insights page.
@@ -107,6 +111,31 @@ public class InsightsController {
         model.addAttribute("nextMonth", isCurrentMonth ? null : thisMonth.plusMonths(1).toString());
         model.addAttribute("nextMonthLabel", isCurrentMonth ? null : thisMonth.plusMonths(1).format(MONTH_LABEL));
         return "insights";
+    }
+
+    /**
+     * CSV download of the selected month's category breakdown, matching the
+     * budget and timesheet exports: one row per category (largest first) and
+     * a closing month-total row, all through {@link Csv} so titles can never
+     * break a row or smuggle in a spreadsheet formula.
+     */
+    @GetMapping("/insights/export")
+    public ResponseEntity<String> exportInsights(Authentication authentication,
+            @RequestParam(name = "month", required = false) String monthParam) {
+        Long userId = currentUserService.requireUserId(authentication);
+        YearMonth month = parseMonth(monthParam, YearMonth.now());
+
+        StringBuilder csv = new StringBuilder(Csv.row("Category", "Total"));
+        for (CategorySpend spend : insightsService.getCategorySpending(userId, month)) {
+            csv.append(Csv.row(spend.getCategory(), spend.getTotal()));
+        }
+        csv.append(Csv.row("Month total", insightsService.getMonthTotal(userId, month)));
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"insights-" + month + ".csv\"")
+                .body(csv.toString());
     }
 
     /**

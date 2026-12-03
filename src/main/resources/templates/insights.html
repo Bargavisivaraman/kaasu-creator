@@ -107,7 +107,11 @@
 
             <!-- Category breakdown with pure-CSS bars -->
             <div class="card">
-                <h2>Spending by Category</h2>
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                    <h2>Spending by Category</h2>
+                    <a th:href="@{/insights/export(month=${selectedMonth})}" class="btn-pink"
+                       style="text-decoration:none;">⬇ Export CSV</a>
+                </div>
                 <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:20px;">
                     Bars are sized relative to your biggest category.
                 </p>
