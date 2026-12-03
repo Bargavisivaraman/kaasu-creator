@@ -32,6 +32,15 @@ aims to follow [Semantic Versioning](https://semver.org/).
 * Logging defaults lowered to `INFO`
 
 ### Fixed
+* CSV exports neutralize spreadsheet formula prefixes (`=`, `+`, `@`, and
+  non-numeric `-`) with a leading apostrophe, so a title like `=HYPERLINK(...)`
+  renders as text instead of executing when the file opens in Excel or Sheets
+* The dashboard's Total Income (and balance) now includes timesheet earnings;
+  it previously summed only extra-income entries, so money earned from logged
+  work hours never appeared
+* Editing a job that doesn't exist (or isn't yours) reports "Job not found."
+  instead of flashing "Job updated successfully." when the owner-scoped update
+  matched no rows
 * Goal creation persists its weekly roadmap again: the goal insert discarded the
   generated id, so every roadmap row hit the NOT NULL goal_id constraint and
   creating a goal 500'd after the goal row was already written (and no roadmap
