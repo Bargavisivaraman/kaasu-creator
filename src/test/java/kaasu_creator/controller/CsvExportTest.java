@@ -48,6 +48,20 @@ class CsvExportTest {
     }
 
     @Test
+    void csvEscaping_neutralizesFormulaPrefixes() {
+        // Spreadsheet formula injection: =, +, @ (and tab/CR) starts a
+        // formula in Excel/Sheets even inside a quoted CSV field.
+        assertThat(Csv.escape("=HYPERLINK(\"http://evil\")"))
+                .isEqualTo("\"'=HYPERLINK(\"\"http://evil\"\")\"");
+        assertThat(Csv.escape("+SUM(A1:A9)")).isEqualTo("\"'+SUM(A1:A9)\"");
+        assertThat(Csv.escape("@cmd")).isEqualTo("\"'@cmd\"");
+        assertThat(Csv.escape("-2+3")).isEqualTo("\"'-2+3\"");
+        // Plain numbers (amounts) must stay untouched.
+        assertThat(Csv.escape("-5.00")).isEqualTo("\"-5.00\"");
+        assertThat(Csv.escape(new BigDecimal("4.50"))).isEqualTo("\"4.50\"");
+    }
+
+    @Test
     void exportsTheUsersExpensesAsAnAttachment() throws Exception {
         when(currentUserService.requireUserId(any())).thenReturn(1L);
         when(budgetService.getExpensesByUser(1L)).thenReturn(List.of(
