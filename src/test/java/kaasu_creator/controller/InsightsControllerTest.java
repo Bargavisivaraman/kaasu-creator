@@ -3,9 +3,11 @@ package kaasu_creator.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -151,6 +153,46 @@ class InsightsControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("selectedMonth", thisMonth.toString()))
                 .andExpect(model().attribute("isCurrentMonth", true));
+    }
+
+    @Test
+    void exportInsights_streamsTheCategoryBreakdownForTheSelectedMonth() throws Exception {
+        YearMonth october = YearMonth.of(2026, 10);
+
+        when(currentUserService.requireUserId(any())).thenReturn(5L);
+        when(insightsService.getCategorySpending(5L, october)).thenReturn(List.of(
+                new CategorySpend("Food", new BigDecimal("123.45")),
+                new CategorySpend("Bills", new BigDecimal("80.00"))));
+        when(insightsService.getMonthTotal(5L, october)).thenReturn(new BigDecimal("203.45"));
+
+        mockMvc.perform(get("/insights/export").param("month", "2026-10"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/csv"))
+                .andExpect(header().string("Content-Disposition",
+                        "attachment; filename=\"insights-2026-10.csv\""))
+                .andExpect(content().string(
+                        "\"Category\",\"Total\"\r\n"
+                        + "\"Food\",\"123.45\"\r\n"
+                        + "\"Bills\",\"80.00\"\r\n"
+                        + "\"Month total\",\"203.45\"\r\n"));
+    }
+
+    @Test
+    void exportInsights_fallsBackToTheCurrentMonthOnGarbageInput() throws Exception {
+        YearMonth thisMonth = YearMonth.now();
+
+        when(currentUserService.requireUserId(any())).thenReturn(5L);
+        when(insightsService.getCategorySpending(eq(5L), any())).thenReturn(List.of());
+        when(insightsService.getMonthTotal(eq(5L), any())).thenReturn(BigDecimal.ZERO);
+
+        mockMvc.perform(get("/insights/export").param("month", "<script>"))
+                .andExpect(status().isOk())
+                // The crafted value never reaches the filename: it is parsed
+                // into a YearMonth or replaced by the current month.
+                .andExpect(header().string("Content-Disposition",
+                        "attachment; filename=\"insights-" + thisMonth + ".csv\""));
+
+        verify(insightsService).getCategorySpending(5L, thisMonth);
     }
 
     @Test
