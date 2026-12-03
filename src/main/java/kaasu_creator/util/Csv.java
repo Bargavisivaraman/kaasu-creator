@@ -11,6 +11,15 @@ public final class Csv {
 
     public static String escape(Object value) {
         String s = value == null ? "" : String.valueOf(value);
+        // Spreadsheet apps execute cells starting with = + - @ (or a stray
+        // tab/CR) as formulas even inside quoted CSV fields, so a title like
+        // =HYPERLINK(...) would run on open. Plain numbers (e.g. -5.00) are
+        // left untouched; anything else gets a leading apostrophe, which
+        // Excel/Sheets treat as "display as text".
+        if (!s.isEmpty() && "=+-@\t\r".indexOf(s.charAt(0)) >= 0
+                && !s.matches("-?\\d+(\\.\\d+)?")) {
+            s = "'" + s;
+        }
         return '"' + s.replace("\"", "\"\"") + '"';
     }
 
