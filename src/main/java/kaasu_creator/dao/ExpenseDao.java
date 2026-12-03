@@ -1,12 +1,14 @@
 package kaasu_creator.dao;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.util.List;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
+import kaasu_creator.model.CategorySpend;
 import kaasu_creator.model.Expense;
 
 @Repository
@@ -52,5 +54,32 @@ public class ExpenseDao {
     public int deleteByIdAndUserId(Long id, Long userId) {
         String sql = "DELETE FROM expenses WHERE id = ? AND user_id = ?";
         return jdbc.update(sql, id, userId);
+    }
+
+    // SUM per category inside a half-open window [start, end), owner-scoped,
+    // largest categories first. The boundaries are bound as parameters so the
+    // SQL stays portable between Postgres (production) and H2 (tests).
+    public List<CategorySpend> sumByCategoryBetween(Long userId, Timestamp startInclusive, Timestamp endExclusive) {
+        String sql = "SELECT category, SUM(amount) AS total FROM expenses "
+                   + "WHERE user_id = ? AND date >= ? AND date < ? "
+                   + "GROUP BY category ORDER BY total DESC, category ASC";
+        return jdbc.query(sql, (rs, rowNum) -> new CategorySpend(
+                rs.getString("category"), rs.getBigDecimal("total")),
+                userId, startInclusive, endExclusive);
+    }
+
+    // SUM all expenses inside a half-open window [start, end), owner-scoped.
+    public BigDecimal sumBetween(Long userId, Timestamp startInclusive, Timestamp endExclusive) {
+        String sql = "SELECT COALESCE(SUM(amount), 0) FROM expenses "
+                   + "WHERE user_id = ? AND date >= ? AND date < ?";
+        return jdbc.queryForObject(sql, BigDecimal.class, userId, startInclusive, endExclusive);
+    }
+
+    // COUNT expenses inside a half-open window [start, end), owner-scoped.
+    public int countBetween(Long userId, Timestamp startInclusive, Timestamp endExclusive) {
+        String sql = "SELECT COUNT(*) FROM expenses "
+                   + "WHERE user_id = ? AND date >= ? AND date < ?";
+        Integer count = jdbc.queryForObject(sql, Integer.class, userId, startInclusive, endExclusive);
+        return count != null ? count : 0;
     }
 }
