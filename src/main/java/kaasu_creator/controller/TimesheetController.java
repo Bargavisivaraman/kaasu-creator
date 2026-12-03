@@ -76,7 +76,12 @@ public String showTimesheet(Authentication authentication, Model model) {
             Job job = new Job(jobId, userId, jobName.trim(), hourlyWage, notes != null ? notes.trim() : "", null);
             
             if (jobId != null) {
-                jobService.updateJob(job);
+                // The owner-scoped UPDATE matches 0 rows for another user's
+                // (or a deleted) job id — that must not read as a success.
+                if (jobService.updateJob(job) == 0) {
+                    redirectAttributes.addFlashAttribute("errorMessage", "Job not found.");
+                    return "redirect:/timesheet";
+                }
                 redirectAttributes.addFlashAttribute("successMessage", "Job updated successfully.");
             } else {
                 jobService.addJob(job);

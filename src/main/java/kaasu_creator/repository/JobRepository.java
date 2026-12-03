@@ -37,9 +37,9 @@ public class JobRepository {
         );
     }
 
-    public void update(Job job) {
+    public int update(Job job) {
         String sql = "UPDATE jobs SET job_name = ?, hourly_wage = ?, notes = ? WHERE id = ? AND user_id = ?";
-        jdbc.update(sql,
+        return jdbc.update(sql,
                 job.getJobName(),
                 job.getHourlyWage(),
                 job.getNotes(),

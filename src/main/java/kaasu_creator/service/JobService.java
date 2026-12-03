@@ -21,8 +21,8 @@ public class JobService {
         repository.save(job);
     }
 
-    public void updateJob(Job job) {
-        repository.update(job);
+    public int updateJob(Job job) {
+        return repository.update(job);
     }
 
     public int deleteJob(Long id, Long userId) {
