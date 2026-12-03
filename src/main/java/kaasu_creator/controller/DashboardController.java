@@ -11,6 +11,7 @@ import kaasu_creator.model.User;
 import kaasu_creator.service.BudgetService;
 import kaasu_creator.service.CurrentUserService;
 import kaasu_creator.service.IncomeService;
+import kaasu_creator.service.TimesheetService;
 
 /**
  * DashboardController - the main hub of the app.
@@ -21,12 +22,14 @@ public class DashboardController {
     private final CurrentUserService currentUserService;
     private final BudgetService budgetService;
     private final IncomeService incomeService;
+    private final TimesheetService timesheetService;
 
     public DashboardController(CurrentUserService currentUserService, BudgetService budgetService,
-                              IncomeService incomeService) {
+                              IncomeService incomeService, TimesheetService timesheetService) {
         this.currentUserService = currentUserService;
         this.budgetService = budgetService;
         this.incomeService = incomeService;
+        this.timesheetService = timesheetService;
     }
 
     @GetMapping("/dashboard")
@@ -39,7 +42,11 @@ public class DashboardController {
                 : user.getEmail();
 
         Long userId = user.getId();
-        var totalIncome = incomeService.getTotalIncome(userId);
+        // Total income = extra income entries + timesheet earnings; summing
+        // only the incomes table showed $0 income for users whose money all
+        // comes from logged work hours.
+        var totalIncome = incomeService.getTotalIncome(userId)
+                .add(timesheetService.getTotalEarned(userId));
         var totalExpenses = budgetService.getTotalExpenses(userId);
 
         model.addAttribute("totalIncome", totalIncome);
