@@ -22,6 +22,7 @@ import kaasu_creator.model.User;
 import kaasu_creator.service.BudgetService;
 import kaasu_creator.service.CurrentUserService;
 import kaasu_creator.service.IncomeService;
+import kaasu_creator.service.TimesheetService;
 
 @WebMvcTest(DashboardController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -33,20 +34,24 @@ class DashboardControllerTest {
     @MockBean private CurrentUserService currentUserService;
     @MockBean private IncomeService incomeService;
     @MockBean private BudgetService budgetService;
+    @MockBean private TimesheetService timesheetService;
 
     @Test
-    void showDashboard_computesBalanceFromIncomeAndExpenses() throws Exception {
+    void showDashboard_computesBalanceFromIncomeEarningsAndExpenses() throws Exception {
         when(currentUserService.requireUser(any()))
                 .thenReturn(new User(5L, "Bo", "bo@example.com", "hash", null));
         when(incomeService.getTotalIncome(5L)).thenReturn(new BigDecimal("2000"));
+        when(timesheetService.getTotalEarned(5L)).thenReturn(new BigDecimal("300"));
         when(budgetService.getTotalExpenses(5L)).thenReturn(new BigDecimal("500"));
 
         mockMvc.perform(get("/dashboard"))
                 .andExpect(view().name("dashboard"))
                 .andExpect(model().attribute("userName", "Bo"))
-                .andExpect(model().attribute("totalIncome", new BigDecimal("2000")))
+                // Extra income + timesheet earnings; work-hour money used to
+                // be invisible here.
+                .andExpect(model().attribute("totalIncome", new BigDecimal("2300")))
                 .andExpect(model().attribute("totalExpenses", new BigDecimal("500")))
-                .andExpect(model().attribute("currentBalance", new BigDecimal("1500")));
+                .andExpect(model().attribute("currentBalance", new BigDecimal("1800")));
     }
 
     @Test
