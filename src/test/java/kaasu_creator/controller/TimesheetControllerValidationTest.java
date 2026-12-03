@@ -87,4 +87,31 @@ class TimesheetControllerValidationTest {
 
         verify(timesheetService).save(any());
     }
+
+    @Test
+    void jobUpdateMatchingNoRows_flashesErrorNotSuccess() throws Exception {
+        // Owner-scoped UPDATE matches 0 rows for someone else's job id;
+        // this used to flash "Job updated successfully." anyway.
+        when(jobService.updateJob(any())).thenReturn(0);
+
+        mockMvc.perform(post("/timesheet/job/save")
+                        .param("jobId", "99")
+                        .param("jobName", "Barista")
+                        .param("hourlyWage", "20.00"))
+                .andExpect(redirectedUrl("/timesheet"))
+                .andExpect(flash().attribute("errorMessage", "Job not found."))
+                .andExpect(flash().attributeCount(1));
+    }
+
+    @Test
+    void jobUpdateMatchingARow_flashesSuccess() throws Exception {
+        when(jobService.updateJob(any())).thenReturn(1);
+
+        mockMvc.perform(post("/timesheet/job/save")
+                        .param("jobId", "7")
+                        .param("jobName", "Barista")
+                        .param("hourlyWage", "22.00"))
+                .andExpect(redirectedUrl("/timesheet"))
+                .andExpect(flash().attributeExists("successMessage"));
+    }
 }
