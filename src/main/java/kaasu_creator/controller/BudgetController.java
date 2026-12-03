@@ -1,6 +1,7 @@
 package kaasu_creator.controller;
 
 import java.math.BigDecimal;
+import java.util.Set;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -28,6 +29,13 @@ import kaasu_creator.util.Csv;
  */
 @Controller
 public class BudgetController {
+
+    // The categories the add-expense form offers. The form's <select> only
+    // enforces this in the browser; a crafted POST can send anything, which
+    // would then pollute the insights grouping and render as an arbitrary
+    // string in the expense table.
+    private static final Set<String> CATEGORIES =
+            Set.of("Food", "Transport", "Entertainment", "Shopping", "Bills", "Health", "Other");
 
     private final BudgetService budgetService;
     private final CurrentUserService currentUserService;
@@ -64,7 +72,12 @@ public class BudgetController {
             return "redirect:/budget";
         }
 
-        budgetService.addExpense(userId, title.trim(), category, amount);
+        String normalizedCategory = category == null ? "" : category.trim();
+        if (!CATEGORIES.contains(normalizedCategory)) {
+            normalizedCategory = "Other";
+        }
+
+        budgetService.addExpense(userId, title.trim(), normalizedCategory, amount);
         redirectAttributes.addFlashAttribute("success", "Expense added!");
         return "redirect:/budget";
     }
