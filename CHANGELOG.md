@@ -7,6 +7,10 @@ aims to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+* Spending Insights page (`/insights`, linked from the navbar and dashboard):
+  current-month spending by category as pure-CSS bars, month-over-month total
+  with an up/down indicator (guarded when last month is $0), a top-category
+  callout, this month's expense count, and a friendly empty state
 * CSV export of expenses (`/budget/export`) and the timesheet (`/timesheet/export`),
   quoted per RFC 4180 so commas and quotes in titles or notes can't break rows
 * Server-side validation on expense add (positive amount, non-blank title), income
