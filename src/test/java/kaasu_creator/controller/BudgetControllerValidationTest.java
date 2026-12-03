@@ -89,4 +89,40 @@ class BudgetControllerValidationTest {
 
         verify(budgetService).addExpense(1L, "Coffee", "Food", new BigDecimal("4.50"));
     }
+
+    @Test
+    void craftedCategory_isNormalizedToOther() throws Exception {
+        // The form is a fixed <select>, so anything outside the known set can
+        // only arrive from a hand-built request. It must not be stored as-is.
+        mockMvc.perform(post("/budget/add")
+                        .param("title", "Coffee")
+                        .param("category", "=HYPERLINK(\"https://evil.example\")")
+                        .param("amount", "4.50"))
+                .andExpect(redirectedUrl("/budget"))
+                .andExpect(flash().attributeExists("success"));
+
+        verify(budgetService).addExpense(1L, "Coffee", "Other", new BigDecimal("4.50"));
+    }
+
+    @Test
+    void blankCategory_isNormalizedToOther() throws Exception {
+        mockMvc.perform(post("/budget/add")
+                        .param("title", "Coffee")
+                        .param("category", "   ")
+                        .param("amount", "4.50"))
+                .andExpect(flash().attributeExists("success"));
+
+        verify(budgetService).addExpense(1L, "Coffee", "Other", new BigDecimal("4.50"));
+    }
+
+    @Test
+    void knownCategory_isTrimmedNotRewritten() throws Exception {
+        mockMvc.perform(post("/budget/add")
+                        .param("title", "Bus pass")
+                        .param("category", " Transport ")
+                        .param("amount", "25.00"))
+                .andExpect(flash().attributeExists("success"));
+
+        verify(budgetService).addExpense(1L, "Bus pass", "Transport", new BigDecimal("25.00"));
+    }
 }
