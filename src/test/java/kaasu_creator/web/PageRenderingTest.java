@@ -42,7 +42,7 @@ class PageRenderingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/dashboard", "/income", "/budget", "/goal", "/profile",
+    @ValueSource(strings = {"/dashboard", "/income", "/budget", "/insights", "/goal", "/profile",
             "/timesheet", "/calculator", "/financial-calculator", "/ai-roadmap"})
     void authenticatedPage_rendersWithSharedNavbar(String path) throws Exception {
         mockMvc.perform(get(path).with(user(EMAIL)))

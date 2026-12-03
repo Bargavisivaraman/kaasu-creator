@@ -24,7 +24,7 @@ class AuthorizationTest {
     private MockMvc mockMvc;
 
     @ParameterizedTest
-    @ValueSource(strings = {"/dashboard", "/budget", "/goal", "/income", "/timesheet",
+    @ValueSource(strings = {"/dashboard", "/budget", "/insights", "/goal", "/income", "/timesheet",
             "/profile", "/financial-calculator", "/ai-roadmap",
             "/budget/export", "/timesheet/export"})
     void protectedRoute_redirectsAnonymousToLogin(String path) throws Exception {
