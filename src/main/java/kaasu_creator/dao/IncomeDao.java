@@ -57,7 +57,8 @@ public class IncomeDao {
     // FIND all incomes for a specific user, ordered by income_date (newest first)
     @SuppressWarnings("null")
     public List<Income> findByUserId(Long userId) {
-        String sql = "SELECT * FROM incomes WHERE user_id = ? ORDER BY income_date DESC";
+        String sql = "SELECT id, user_id, income_type, source, amount, income_date, notes "
+                   + "FROM incomes WHERE user_id = ? ORDER BY income_date DESC";
         try {
             return jdbc.query(sql, incomeRowMapper, userId);
         } catch (Exception e) {
@@ -80,7 +81,8 @@ public class IncomeDao {
     // FIND extra incomes for a specific user
     @SuppressWarnings("null")
     public List<Income> findExtraByUserId(Long userId) {
-        String sql = "SELECT * FROM incomes WHERE user_id = ? AND income_type = ? ORDER BY income_date DESC";
+        String sql = "SELECT id, user_id, income_type, source, amount, income_date, notes "
+                   + "FROM incomes WHERE user_id = ? AND income_type = ? ORDER BY income_date DESC";
         try {
             return jdbc.query(sql, incomeRowMapper, userId, EXTRA_INCOME_TYPE);
         } catch (Exception e) {

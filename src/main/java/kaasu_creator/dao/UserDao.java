@@ -33,9 +33,8 @@ public class UserDao {
     }
 
     // FIND a user by their email address
-    @SuppressWarnings("unchecked")
     public Optional<User> findByEmail(String email) {
-        String sql = "SELECT * FROM users WHERE email = ?";
+        String sql = "SELECT id, full_name, email, password, created_at FROM users WHERE email = ?";
         return jdbc.query(sql, userRowMapper, email)
                    .stream()
                    .findFirst();

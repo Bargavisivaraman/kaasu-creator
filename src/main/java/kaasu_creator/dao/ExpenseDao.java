@@ -37,9 +37,9 @@ public class ExpenseDao {
     }
 
     // FIND all expenses for a specific user, ordered by date (newest first)
-    @SuppressWarnings("unchecked")
     public List<Expense> findByUserId(Long userId) {
-        String sql = "SELECT * FROM expenses WHERE user_id = ? ORDER BY date DESC";
+        String sql = "SELECT id, user_id, title, category, amount, date "
+                   + "FROM expenses WHERE user_id = ? ORDER BY date DESC";
         return jdbc.query(sql, expenseRowMapper, userId);
     }
 

@@ -56,16 +56,16 @@ public class GoalDao {
     }
 
     // FIND all goals for a specific user
-    @SuppressWarnings("unchecked")
     public List<Goal> findByUserId(Long userId) {
-        String sql = "SELECT * FROM goals WHERE user_id = ? ORDER BY created_at DESC";
+        String sql = "SELECT id, user_id, name, target_amount, current_amount, deadline, created_at "
+                   + "FROM goals WHERE user_id = ? ORDER BY created_at DESC";
         return jdbc.query(sql, goalRowMapper, userId);
     }
 
     // FIND a single goal by ID
-    @SuppressWarnings("unchecked")
     public Goal findById(Long id) {
-        String sql = "SELECT * FROM goals WHERE id = ?";
+        String sql = "SELECT id, user_id, name, target_amount, current_amount, deadline, created_at "
+                   + "FROM goals WHERE id = ?";
         return jdbc.query(sql, goalRowMapper, id).stream().findFirst().orElse(null);
     }
 

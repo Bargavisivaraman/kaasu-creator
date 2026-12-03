@@ -41,9 +41,9 @@ public class RoadmapDao {
     }
 
     // FIND all roadmap entries for a specific goal
-    @SuppressWarnings("unchecked")
     public List<Roadmap> findByGoalId(Long goalId) {
-        String sql = "SELECT * FROM roadmaps WHERE goal_id = ? ORDER BY week_number ASC";
+        String sql = "SELECT id, goal_id, week_number, target_amount, status "
+                   + "FROM roadmaps WHERE goal_id = ? ORDER BY week_number ASC";
         return jdbc.query(sql, roadmapRowMapper, goalId);
     }
 
