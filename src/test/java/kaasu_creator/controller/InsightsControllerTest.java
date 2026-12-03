@@ -95,6 +95,65 @@ class InsightsControllerTest {
     }
 
     @Test
+    void showInsights_monthParamSelectsAPastMonth() throws Exception {
+        YearMonth october = YearMonth.of(2026, 10);
+        YearMonth september = YearMonth.of(2026, 9);
+
+        when(currentUserService.requireUserId(any())).thenReturn(5L);
+        when(insightsService.getCategorySpending(5L, october)).thenReturn(List.of(
+                new CategorySpend("Bills", new BigDecimal("80.00"))));
+        when(insightsService.getMonthTotal(5L, october)).thenReturn(new BigDecimal("80.00"));
+        when(insightsService.getMonthTotal(5L, september)).thenReturn(new BigDecimal("40.00"));
+        when(insightsService.getExpenseCount(5L, october)).thenReturn(2);
+
+        mockMvc.perform(get("/insights").param("month", "2026-10"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("selectedMonth", "2026-10"))
+                .andExpect(model().attribute("monthLabel", "October 2026"))
+                .andExpect(model().attribute("isCurrentMonth", false))
+                // The month-over-month comparison is relative to the month
+                // being viewed, not to the real calendar's last month.
+                .andExpect(model().attribute("lastMonthTotal", new BigDecimal("40.00")))
+                .andExpect(model().attribute("changePercent", new BigDecimal("100.0")))
+                .andExpect(model().attribute("prevMonth", "2026-09"))
+                .andExpect(model().attribute("nextMonth", "2026-11"))
+                .andExpect(content().string(Matchers.containsString("Jump to current month")));
+    }
+
+    @Test
+    void showInsights_clampsFutureMonthsToTheCurrentOne() throws Exception {
+        YearMonth thisMonth = YearMonth.now();
+        String future = thisMonth.plusMonths(3).toString();
+
+        when(currentUserService.requireUserId(any())).thenReturn(5L);
+        when(insightsService.getCategorySpending(eq(5L), any())).thenReturn(List.of());
+        when(insightsService.getMonthTotal(eq(5L), any())).thenReturn(BigDecimal.ZERO);
+        when(insightsService.getExpenseCount(eq(5L), any())).thenReturn(0);
+
+        mockMvc.perform(get("/insights").param("month", future))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("selectedMonth", thisMonth.toString()))
+                .andExpect(model().attribute("isCurrentMonth", true))
+                // The newest month has nothing to page forward into.
+                .andExpect(model().attribute("nextMonth", Matchers.nullValue()));
+    }
+
+    @Test
+    void showInsights_fallsBackToTheCurrentMonthOnGarbageInput() throws Exception {
+        YearMonth thisMonth = YearMonth.now();
+
+        when(currentUserService.requireUserId(any())).thenReturn(5L);
+        when(insightsService.getCategorySpending(eq(5L), any())).thenReturn(List.of());
+        when(insightsService.getMonthTotal(eq(5L), any())).thenReturn(BigDecimal.ZERO);
+        when(insightsService.getExpenseCount(eq(5L), any())).thenReturn(0);
+
+        mockMvc.perform(get("/insights").param("month", "not-a-month"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("selectedMonth", thisMonth.toString()))
+                .andExpect(model().attribute("isCurrentMonth", true));
+    }
+
+    @Test
     void showInsights_rendersEmptyStateWhenNoExpensesThisMonth() throws Exception {
         YearMonth thisMonth = YearMonth.now();
 
