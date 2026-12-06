@@ -41,3 +41,6 @@ replay_pid*.log
 
 ### Claude Code ###
 .claude/
+
+### Redis dump written by a locally running redis-server ###
+dump.rdb
