@@ -53,6 +53,15 @@ public class GoalService {
     }
 
     /**
+     * Delete a goal owned by the given user (its roadmap cascades with it).
+     * Returns the number of rows deleted: 0 means the goal does not exist or
+     * belongs to someone else.
+     */
+    public int deleteGoal(Long goalId, Long userId) {
+        return goalDao.deleteByIdAndUserId(goalId, userId);
+    }
+
+    /**
      * Get all goals for a user.
      */
     public List<Goal> getGoalsByUser(Long userId) {

@@ -80,4 +80,12 @@ public class GoalDao {
         String sql = "UPDATE goals SET current_amount = current_amount + ? WHERE id = ?";
         jdbc.update(sql, amountToAdd, goalId);
     }
+
+    // DELETE a goal, scoped to its owner so a user cannot delete another
+    // user's goal by guessing its id. The goal's roadmap rows go with it via
+    // the ON DELETE CASCADE on roadmaps.goal_id. Returns rows affected.
+    public int deleteByIdAndUserId(Long id, Long userId) {
+        String sql = "DELETE FROM goals WHERE id = ? AND user_id = ?";
+        return jdbc.update(sql, id, userId);
+    }
 }

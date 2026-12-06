@@ -64,6 +64,13 @@
                                    style="width:100px;padding:8px;">
                             <button type="submit" class="btn btn-primary" style="padding:8px 16px;">Add Savings</button>
                         </form>
+                        <!-- Delete goal (asks first: the roadmap goes with it) -->
+                        <form th:action="@{/goal/delete}" method="post" style="display:inline-flex;margin-left:5px;"
+                              onsubmit="return confirm('Delete this goal and its roadmap? This cannot be undone.');">
+                            <input type="hidden" name="goalId" th:value="${goal.id}">
+                            <button type="submit" class="btn" title="Delete goal"
+                                    style="padding:8px 12px;color:var(--text-secondary);">✕</button>
+                        </form>
                     </div>
                 </div>
 

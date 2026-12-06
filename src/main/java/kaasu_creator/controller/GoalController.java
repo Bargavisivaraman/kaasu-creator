@@ -115,6 +115,23 @@ public class GoalController {
         return "redirect:/goal";
     }
 
+    @PostMapping("/goal/delete")
+    public String deleteGoal(Authentication authentication,
+                             @RequestParam Long goalId,
+                             RedirectAttributes redirectAttributes) {
+        Long userId = currentUserService.requireUserId(authentication);
+
+        // The delete is owner-scoped in SQL; a zero row count covers both a
+        // missing goal and someone else's goal, without leaking which.
+        int deleted = goalService.deleteGoal(goalId, userId);
+        if (deleted > 0) {
+            redirectAttributes.addFlashAttribute("success", "Goal deleted.");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "Goal not found.");
+        }
+        return "redirect:/goal";
+    }
+
     @GetMapping("/goal/view")
     public String viewGoal(Authentication authentication,
                            @RequestParam Long goalId,
