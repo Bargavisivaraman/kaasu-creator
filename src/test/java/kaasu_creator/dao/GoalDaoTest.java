@@ -85,4 +85,35 @@ class GoalDaoTest {
 
         assertThat(goalDao.findById(goalId).getCurrentAmount()).isEqualByComparingTo("500");
     }
+
+    @Test
+    void deleteByIdAndUserId_removesTheGoalAndCascadesItsRoadmap() {
+        Goal goal = newGoal();
+        goalDao.save(goal);
+        jdbc.update("INSERT INTO roadmaps (goal_id, week_number, target_amount) VALUES (?, 1, 100)",
+                goal.getId());
+
+        int deleted = goalDao.deleteByIdAndUserId(goal.getId(), userId);
+
+        assertThat(deleted).isEqualTo(1);
+        assertThat(goalDao.findByUserId(userId)).isEmpty();
+        Integer roadmapRows = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM roadmaps WHERE goal_id = ?", Integer.class, goal.getId());
+        assertThat(roadmapRows).isZero();
+    }
+
+    @Test
+    void deleteByIdAndUserId_ignoresAnotherUsersGoal() {
+        Goal goal = newGoal();
+        goalDao.save(goal);
+        jdbc.update("INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)",
+                "Intruder", "intruder@example.com", "hash");
+        Long intruderId = jdbc.queryForObject("SELECT id FROM users WHERE email = ?", Long.class,
+                "intruder@example.com");
+
+        int deleted = goalDao.deleteByIdAndUserId(goal.getId(), intruderId);
+
+        assertThat(deleted).isZero();
+        assertThat(goalDao.findById(goal.getId())).isNotNull();
+    }
 }

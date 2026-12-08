@@ -129,4 +129,28 @@ class GoalControllerValidationTest {
 
         verify(goalService).addSavings(1L, new java.math.BigDecimal("50"));
     }
+
+    @Test
+    void deleteGoal_confirmsWhenARowWasRemoved() throws Exception {
+        auth();
+        when(goalService.deleteGoal(7L, 1L)).thenReturn(1);
+
+        mockMvc.perform(post("/goal/delete").param("goalId", "7"))
+                .andExpect(redirectedUrl("/goal"))
+                .andExpect(flash().attributeExists("success"));
+
+        verify(goalService).deleteGoal(7L, 1L);
+    }
+
+    @Test
+    void deleteGoal_flashesNotFoundWhenTheOwnerScopedDeleteMatchesNothing() throws Exception {
+        auth();
+        // Covers both a missing goal and another user's goal: the SQL is
+        // owner-scoped, so the controller only ever sees a zero row count.
+        when(goalService.deleteGoal(99L, 1L)).thenReturn(0);
+
+        mockMvc.perform(post("/goal/delete").param("goalId", "99"))
+                .andExpect(redirectedUrl("/goal"))
+                .andExpect(flash().attributeExists("error"));
+    }
 }
