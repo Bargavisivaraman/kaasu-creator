@@ -228,6 +228,8 @@ public class IncomeController {
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
 
+        redirectAttributes.addFlashAttribute("activeTab", "extra");
+
         if (sourceNames == null || sourceNames.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Please add at least one extra income row before saving.");
