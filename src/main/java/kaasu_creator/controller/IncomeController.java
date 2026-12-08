@@ -220,6 +220,28 @@ public class IncomeController {
         return "redirect:/income";
     }
 
+    // ── POST /income/delete (extra income) ─────────────────────────────────────
+    @PostMapping("/income/delete")
+    public String deleteIncomeEntry(
+            @RequestParam Long incomeId,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("activeTab", "extra");
+        try {
+            Long userId = getUserId(authentication);
+            int deleted = incomeService.deleteIncome(incomeId, userId);
+            if (deleted > 0) {
+                redirectAttributes.addFlashAttribute("successMessage", "Income entry deleted.");
+            } else {
+                redirectAttributes.addFlashAttribute("errorMessage", "Income entry not found.");
+            }
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "Error deleting income entry: " + e.getMessage());
+        }
+        return "redirect:/income";
+    }
+
     // ── POST /income/save (extra income) ──────────────────────────────────────
     @PostMapping("/income/save")
     public String saveIncomeEntries(

@@ -338,7 +338,15 @@
                                 ${#dates.format(inc.incomeDate,'MMM dd, yyyy')} : '—'">—</td>
                         <td class="td-red"
                             th:text="'$' + ${#numbers.formatDecimal(inc.amount,1,2)}">$0.00</td>
-                        <td></td>
+                        <td>
+                            <form th:action="@{/income/delete}" method="post"
+                                  onsubmit="return confirm('Delete this income entry?');"
+                                  style="display:inline;">
+                                <input type="hidden" name="incomeId" th:value="${inc.id}">
+                                <button type="submit" class="btn" title="Delete entry"
+                                        style="padding:4px 10px;color:var(--text-secondary);">✕</button>
+                            </form>
+                        </td>
                     </tr>
                 </tbody>
             </table>

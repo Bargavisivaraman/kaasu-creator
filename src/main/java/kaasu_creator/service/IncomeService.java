@@ -59,4 +59,12 @@ public class IncomeService {
     public BigDecimal getTotalExtraIncome(Long userId) {
         return incomeDao.sumExtraByUserId(userId);
     }
+
+    /**
+     * Delete an income entry owned by the given user. Returns the number of
+     * rows deleted (0 if the entry does not exist or belongs to another user).
+     */
+    public int deleteIncome(Long incomeId, Long userId) {
+        return incomeDao.deleteByIdAndUserId(incomeId, userId);
+    }
 }

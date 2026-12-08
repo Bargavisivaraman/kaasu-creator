@@ -101,4 +101,11 @@ public class IncomeDao {
             return BigDecimal.ZERO;
         }
     }
+
+    // DELETE an income entry, scoped to its owner so a user cannot delete
+    // another user's entry by guessing its id. Returns rows affected.
+    public int deleteByIdAndUserId(Long id, Long userId) {
+        String sql = "DELETE FROM incomes WHERE id = ? AND user_id = ?";
+        return jdbc.update(sql, id, userId);
+    }
 }
