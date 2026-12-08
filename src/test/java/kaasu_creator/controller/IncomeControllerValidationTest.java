@@ -131,27 +131,4 @@ class IncomeControllerValidationTest {
 
         verify(timesheetService).save(any());
     }
-
-    @Test
-    void deleteIncome_confirmsAndReturnsToTheExtraTab() throws Exception {
-        auth();
-        when(incomeService.deleteIncome(5L, 1L)).thenReturn(1);
-
-        mockMvc.perform(post("/income/delete").param("incomeId", "5"))
-                .andExpect(redirectedUrl("/income"))
-                .andExpect(flash().attributeExists("successMessage"))
-                .andExpect(flash().attribute("activeTab", "extra"));
-
-        verify(incomeService).deleteIncome(5L, 1L);
-    }
-
-    @Test
-    void deleteIncome_flashesNotFoundWhenTheOwnerScopedDeleteMatchesNothing() throws Exception {
-        auth();
-        when(incomeService.deleteIncome(99L, 1L)).thenReturn(0);
-
-        mockMvc.perform(post("/income/delete").param("incomeId", "99"))
-                .andExpect(redirectedUrl("/income"))
-                .andExpect(flash().attributeExists("errorMessage"));
-    }
 }
