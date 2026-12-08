@@ -5,6 +5,9 @@ import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +24,7 @@ import kaasu_creator.service.CurrentUserService;
 import kaasu_creator.service.IncomeService;
 import kaasu_creator.service.JobService;
 import kaasu_creator.service.TimesheetService;
+import kaasu_creator.util.Csv;
 
 @Controller
 public class IncomeController {
@@ -218,6 +222,25 @@ public class IncomeController {
                     "Error deleting entry: " + e.getMessage());
         }
         return "redirect:/income";
+    }
+
+    // ── GET /income/export (extra income) ──────────────────────────────────────
+    /**
+     * CSV download of the extra-income entries, matching the budget and
+     * timesheet exports: every field goes through {@link Csv}, so a source
+     * name cannot break a row or smuggle in a spreadsheet formula.
+     */
+    @GetMapping("/income/export")
+    public ResponseEntity<String> exportExtraIncome(Authentication authentication) {
+        Long userId = getUserId(authentication);
+        StringBuilder csv = new StringBuilder(Csv.row("Source", "Amount", "Date"));
+        for (Income income : incomeService.getExtraIncomesByUser(userId)) {
+            csv.append(Csv.row(income.getSource(), income.getAmount(), income.getIncomeDate()));
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"extra-income.csv\"")
+                .body(csv.toString());
     }
 
     // ── POST /income/delete (extra income) ─────────────────────────────────────

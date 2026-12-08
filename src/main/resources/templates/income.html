@@ -322,6 +322,9 @@
         </div>
 
         <div class="hist-table-wrap" th:if="${!#lists.isEmpty(extraIncomes)}" style="margin-top:15px;">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+                <a href="/income/export" class="btn-red" style="text-decoration:none;">⬇ Export CSV</a>
+            </div>
             <table class="hist-table">
                 <thead>
                     <tr>
