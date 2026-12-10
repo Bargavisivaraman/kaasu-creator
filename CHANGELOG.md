@@ -7,6 +7,19 @@ aims to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+* Goal deletion (`POST /goal/delete`): an owner-scoped delete with a
+  confirm-guarded button on each goal card; the goal's roadmap rows cascade
+  with it, and a zero row count flashes "Goal not found" without revealing
+  whether the goal exists
+* Extra Income tab on the income page: the first UI for the extra-income
+  backend (`/income/save`, the `extraIncomes` model, dashboard totals), with
+  an add form, the entry list, owner-scoped entry deletion
+  (`POST /income/delete`), and a CSV export (`/income/export`)
+* Month filter on the budget page (`?month=YYYY-MM`): a native month picker
+  narrows the expense table, total, and analysis card to one calendar month
+  through the same half-open window the insights page uses
+* Profile account summary: member-since (hidden for legacy rows without
+  `created_at`), total spent, work earnings, and goal count
 * Month navigation on the Spending Insights page (`/insights?month=YYYY-MM`):
   previous/next arrows and a jump-to-current link browse past months, with
   month-aware labels and empty states; unparseable values fall back to the
