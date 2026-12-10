@@ -69,4 +69,30 @@ class IncomeDaoTest {
         assertThat(incomeDao.findExtraByUserId(userId)).hasSize(1);
         assertThat(incomeDao.sumExtraByUserId(userId)).isEqualByComparingTo("100");
     }
+
+    @Test
+    void deleteByIdAndUserId_removesOnlyTheOwnersEntry() {
+        incomeDao.save(income("EXTRA", "Gift", "100"));
+        Long id = incomeDao.findByUserId(userId).get(0).getId();
+
+        int deleted = incomeDao.deleteByIdAndUserId(id, userId);
+
+        assertThat(deleted).isEqualTo(1);
+        assertThat(incomeDao.findByUserId(userId)).isEmpty();
+    }
+
+    @Test
+    void deleteByIdAndUserId_ignoresAnotherUsersEntry() {
+        incomeDao.save(income("EXTRA", "Gift", "100"));
+        Long id = incomeDao.findByUserId(userId).get(0).getId();
+        jdbc.update("INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)",
+                "Intruder", "intruder@example.com", "hash");
+        Long intruderId = jdbc.queryForObject("SELECT id FROM users WHERE email = ?", Long.class,
+                "intruder@example.com");
+
+        int deleted = incomeDao.deleteByIdAndUserId(id, intruderId);
+
+        assertThat(deleted).isZero();
+        assertThat(incomeDao.findByUserId(userId)).hasSize(1);
+    }
 }
