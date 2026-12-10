@@ -46,10 +46,32 @@ public class BudgetController {
     }
 
     @GetMapping("/budget")
-    public String showBudgetPage(Authentication authentication, Model model) {
+    public String showBudgetPage(Authentication authentication,
+                                 @RequestParam(name = "month", required = false) String monthParam,
+                                 Model model) {
         Long userId = currentUserService.requireUserId(authentication);
-        model.addAttribute("expenses", budgetService.getExpensesByUser(userId));
-        model.addAttribute("total", budgetService.getTotalExpenses(userId));
+
+        // ?month=YYYY-MM narrows the table (and the analysis card computed
+        // from it) to one calendar month; absent or unparseable means the
+        // all-time view the page always had.
+        java.time.YearMonth month = null;
+        if (monthParam != null && !monthParam.isBlank()) {
+            try {
+                month = java.time.YearMonth.parse(monthParam.trim());
+            } catch (java.time.format.DateTimeParseException e) {
+                month = null;
+            }
+        }
+
+        if (month != null) {
+            model.addAttribute("expenses", budgetService.getExpensesForMonth(userId, month));
+            model.addAttribute("total", budgetService.getTotalForMonth(userId, month));
+            model.addAttribute("selectedMonth", month.toString());
+        } else {
+            model.addAttribute("expenses", budgetService.getExpensesByUser(userId));
+            model.addAttribute("total", budgetService.getTotalExpenses(userId));
+            model.addAttribute("selectedMonth", null);
+        }
         return "budget";
     }
 

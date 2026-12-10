@@ -1,6 +1,8 @@
 package kaasu_creator.service;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.YearMonth;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -45,6 +47,25 @@ public class BudgetService {
      */
     public BigDecimal getTotalExpenses(Long userId) {
         return expenseDao.sumByUserId(userId);
+    }
+
+    /**
+     * Get one calendar month's expenses for a user, newest first. The month
+     * is a half-open window [first day 00:00, first day of next month 00:00).
+     */
+    public List<Expense> getExpensesForMonth(Long userId, YearMonth month) {
+        return expenseDao.findByUserIdBetween(userId, startOf(month), startOf(month.plusMonths(1)));
+    }
+
+    /**
+     * Total spent in one calendar month (0 when there are no expenses).
+     */
+    public BigDecimal getTotalForMonth(Long userId, YearMonth month) {
+        return expenseDao.sumBetween(userId, startOf(month), startOf(month.plusMonths(1)));
+    }
+
+    private static Timestamp startOf(YearMonth month) {
+        return Timestamp.valueOf(month.atDay(1).atStartOfDay());
     }
 
     /**

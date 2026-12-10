@@ -60,6 +60,17 @@
                 </span>
             </div>
 
+            <!-- Month filter: narrows the table and totals to one calendar
+                 month; "All time" restores the unfiltered view. -->
+            <form th:action="@{/budget}" method="get"
+                  style="display:flex;gap:8px;align-items:center;margin:10px 0 5px;flex-wrap:wrap;">
+                <input type="month" name="month" th:value="${selectedMonth}"
+                       style="padding:6px;">
+                <button type="submit" class="btn-pink" style="padding:6px 14px;">Filter</button>
+                <a th:if="${selectedMonth != null}" href="/budget"
+                   style="color:var(--text-secondary);text-decoration:underline;">All time</a>
+            </form>
+
             <div th:if="${#lists.isEmpty(expenses)}" class="b-empty">
                 <div class="b-empty-icon">🧾</div>
                 <p>No expenses yet. Add your first one above!</p>

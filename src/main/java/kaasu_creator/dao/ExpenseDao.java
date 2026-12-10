@@ -56,6 +56,14 @@ public class ExpenseDao {
         return jdbc.update(sql, id, userId);
     }
 
+    // FIND expenses inside a half-open window [start, end), owner-scoped,
+    // newest first. Columns mirror findByUserId so the shared row mapper fits.
+    public List<Expense> findByUserIdBetween(Long userId, Timestamp startInclusive, Timestamp endExclusive) {
+        String sql = "SELECT id, user_id, title, category, amount, date "
+                   + "FROM expenses WHERE user_id = ? AND date >= ? AND date < ? ORDER BY date DESC";
+        return jdbc.query(sql, expenseRowMapper, userId, startInclusive, endExclusive);
+    }
+
     // SUM per category inside a half-open window [start, end), owner-scoped,
     // largest categories first. The boundaries are bound as parameters so the
     // SQL stays portable between Postgres (production) and H2 (tests).
