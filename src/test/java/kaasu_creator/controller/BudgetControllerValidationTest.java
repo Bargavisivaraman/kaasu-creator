@@ -125,4 +125,34 @@ class BudgetControllerValidationTest {
 
         verify(budgetService).addExpense(1L, "Bus pass", "Transport", new BigDecimal("25.00"));
     }
+
+    @Test
+    void budgetPage_monthParamNarrowsToThatMonth() throws Exception {
+        when(budgetService.getExpensesForMonth(1L, java.time.YearMonth.of(2026, 11)))
+                .thenReturn(java.util.List.of());
+        when(budgetService.getTotalForMonth(1L, java.time.YearMonth.of(2026, 11)))
+                .thenReturn(java.math.BigDecimal.ZERO);
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .get("/budget").param("month", "2026-11"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .model().attribute("selectedMonth", "2026-11"));
+
+        verify(budgetService).getExpensesForMonth(1L, java.time.YearMonth.of(2026, 11));
+        verify(budgetService, never()).getExpensesByUser(any());
+    }
+
+    @Test
+    void budgetPage_garbageMonthFallsBackToAllTime() throws Exception {
+        when(budgetService.getExpensesByUser(1L)).thenReturn(java.util.List.of());
+        when(budgetService.getTotalExpenses(1L)).thenReturn(java.math.BigDecimal.ZERO);
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .get("/budget").param("month", "not-a-month"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .model().attribute("selectedMonth", org.hamcrest.Matchers.nullValue()));
+
+        verify(budgetService).getExpensesByUser(1L);
+        verify(budgetService, never()).getExpensesForMonth(any(), any());
+    }
 }

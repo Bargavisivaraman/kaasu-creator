@@ -154,4 +154,21 @@ class ExpenseDaoTest {
         assertThat(expenseDao.deleteByIdAndUserId(expenseId, userId)).isEqualTo(1);
         assertThat(expenseDao.findByUserId(userId)).isEmpty();
     }
+
+    @Test
+    void findByUserIdBetween_returnsTheWindowNewestFirstAndScopesToOwner() {
+        Long otherUserId = insertOtherUser();
+
+        insertExpenseOn(userId, "Groceries", "Food", "40.00", "2026-11-05 09:00:00");
+        insertExpenseOn(userId, "Snacks", "Food", "2.50", "2026-11-30 23:59:59"); // last second, inside
+        insertExpenseOn(userId, "October rent", "Bills", "900.00", "2026-10-31 23:59:59"); // just before
+        insertExpenseOn(userId, "December movie", "Entertainment", "15.00", "2026-12-01 00:00:00"); // end exclusive
+        insertExpenseOn(otherUserId, "Their sushi", "Food", "500.00", "2026-11-10 12:00:00");
+
+        var expenses = expenseDao.findByUserIdBetween(userId,
+                Timestamp.valueOf("2026-11-01 00:00:00"), Timestamp.valueOf("2026-12-01 00:00:00"));
+
+        assertThat(expenses).extracting("title")
+                .containsExactly("Snacks", "Groceries"); // newest first, boundary rows out
+    }
 }
