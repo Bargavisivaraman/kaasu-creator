@@ -39,10 +39,41 @@
                     </div>
                 </div>
 
+                <div class="form-group" th:if="${memberSince != null}">
+                    <label style="font-weight:bold;color:var(--text-primary);">Member Since</label>
+                    <div style="padding:12px;background-color:var(--bg-secondary);border-radius:8px;border:1px solid var(--border);font-size:1.1rem;">
+                        <span th:text="${memberSince}">January 1, 2026</span>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label style="font-weight:bold;color:var(--text-primary);">Account Status</label>
                     <div style="padding:12px;background-color:var(--success-light);border-radius:8px;border:1px solid var(--success);font-size:1.1rem;color:var(--success);">
                         ✅ Active Account
+                    </div>
+                </div>
+
+                <!-- Account summary: same services as the feature pages, so
+                     these always match the dashboard's numbers. -->
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;">
+                    <div style="text-align:center;padding:15px;background-color:var(--bg-secondary);border-radius:8px;border:1px solid var(--border);">
+                        <div style="font-size:1.4rem;">💸</div>
+                        <div style="font-weight:bold;font-size:1.1rem;">
+                            $<span th:text="${#numbers.formatDecimal(totalSpent,1,2)}">0.00</span>
+                        </div>
+                        <div style="color:var(--text-secondary);font-size:0.85rem;">Total spent</div>
+                    </div>
+                    <div style="text-align:center;padding:15px;background-color:var(--bg-secondary);border-radius:8px;border:1px solid var(--border);">
+                        <div style="font-size:1.4rem;">💰</div>
+                        <div style="font-weight:bold;font-size:1.1rem;">
+                            $<span th:text="${#numbers.formatDecimal(totalEarned,1,2)}">0.00</span>
+                        </div>
+                        <div style="color:var(--text-secondary);font-size:0.85rem;">Earned from work</div>
+                    </div>
+                    <div style="text-align:center;padding:15px;background-color:var(--bg-secondary);border-radius:8px;border:1px solid var(--border);">
+                        <div style="font-size:1.4rem;">🎯</div>
+                        <div style="font-weight:bold;font-size:1.1rem;" th:text="${goalCount}">0</div>
+                        <div style="color:var(--text-secondary);font-size:0.85rem;">Savings goals</div>
                     </div>
                 </div>
             </div>
