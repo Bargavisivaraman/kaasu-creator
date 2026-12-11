@@ -47,7 +47,7 @@ class IncomeExportTest {
         when(currentUserService.requireUserId(any())).thenReturn(1L);
         when(incomeService.getExtraIncomesByUser(1L)).thenReturn(List.of(
                 new Income(1L, 1L, "EXTRA", "Sold textbooks", new BigDecimal("80.00"),
-                        Date.valueOf("2026-12-01"), null),
+                        Date.valueOf("2026-12-01"), "paid in cash"),
                 new Income(2L, 1L, "EXTRA", "=HYPERLINK(\"http://evil\")",
                         new BigDecimal("5.00"), Date.valueOf("2026-12-02"), null)));
 
@@ -57,11 +57,12 @@ class IncomeExportTest {
                 .andExpect(header().string("Content-Disposition",
                         "attachment; filename=\"extra-income.csv\""))
                 .andExpect(content().string(
-                        "\"Source\",\"Amount\",\"Date\"\r\n"
-                        + "\"Sold textbooks\",\"80.00\",\"2026-12-01\"\r\n"
+                        "\"Source\",\"Amount\",\"Date\",\"Notes\"\r\n"
+                        + "\"Sold textbooks\",\"80.00\",\"2026-12-01\",\"paid in cash\"\r\n"
                         // The formula prefix is neutralized with a leading
-                        // apostrophe so it renders as text in Excel/Sheets.
-                        + "\"'=HYPERLINK(\"\"http://evil\"\")\",\"5.00\",\"2026-12-02\"\r\n"));
+                        // apostrophe so it renders as text in Excel/Sheets;
+                        // a null note becomes an empty quoted cell.
+                        + "\"'=HYPERLINK(\"\"http://evil\"\")\",\"5.00\",\"2026-12-02\",\"\"\r\n"));
     }
 
     @Test
@@ -71,6 +72,6 @@ class IncomeExportTest {
 
         mockMvc.perform(get("/income/export"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("\"Source\",\"Amount\",\"Date\"\r\n"));
+                .andExpect(content().string("\"Source\",\"Amount\",\"Date\",\"Notes\"\r\n"));
     }
 }

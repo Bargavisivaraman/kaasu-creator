@@ -233,9 +233,10 @@ public class IncomeController {
     @GetMapping("/income/export")
     public ResponseEntity<String> exportExtraIncome(Authentication authentication) {
         Long userId = getUserId(authentication);
-        StringBuilder csv = new StringBuilder(Csv.row("Source", "Amount", "Date"));
+        StringBuilder csv = new StringBuilder(Csv.row("Source", "Amount", "Date", "Notes"));
         for (Income income : incomeService.getExtraIncomesByUser(userId)) {
-            csv.append(Csv.row(income.getSource(), income.getAmount(), income.getIncomeDate()));
+            csv.append(Csv.row(income.getSource(), income.getAmount(),
+                    income.getIncomeDate(), income.getNotes()));
         }
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("text/csv"))
