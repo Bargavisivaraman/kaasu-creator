@@ -20,8 +20,39 @@
             <span>✕</span><span th:text="${error}"></span>
         </div>
 
+        <!-- Edit Expense card: shown when ?edit=<id> names an expense the
+             user owns; it is the add form pre-filled, posting to /budget/edit. -->
+        <div class="b-card" th:if="${editingExpense != null}">
+            <h2 class="b-card-title">✏️ Edit Expense</h2>
+            <form th:action="@{/budget/edit}" method="post" class="expense-form">
+                <input type="hidden" name="expenseId" th:value="${editingExpense.id}">
+                <div class="expense-form-row">
+                    <div class="ef-field">
+                        <label class="ef-label">Title</label>
+                        <input type="text" name="title" class="ef-input" required
+                               th:value="${editingExpense.title}">
+                    </div>
+                    <div class="ef-field">
+                        <label class="ef-label">Category</label>
+                        <select name="category" class="ef-input" required>
+                            <option th:each="cat : ${ {'Food','Transport','Entertainment','Shopping','Bills','Health','Other'} }"
+                                    th:value="${cat}" th:text="${cat}"
+                                    th:selected="${cat == editingExpense.category}">Food</option>
+                        </select>
+                    </div>
+                    <div class="ef-field ef-field--sm">
+                        <label class="ef-label">Amount ($)</label>
+                        <input type="number" step="0.01" min="0.01" name="amount" class="ef-input" required
+                               th:value="${editingExpense.amount}">
+                    </div>
+                    <button type="submit" class="btn-pink">Save</button>
+                    <a href="/budget" style="align-self:center;color:var(--text-secondary);text-decoration:underline;">Cancel</a>
+                </div>
+            </form>
+        </div>
+
         <!-- Add Expense form -->
-        <div class="b-card">
+        <div class="b-card" th:if="${editingExpense == null}">
             <h2 class="b-card-title">💰 Add Expense</h2>
             <form th:action="@{/budget/add}" method="post" class="expense-form">
                 <div class="expense-form-row">
@@ -95,7 +126,12 @@
                                 <span class="b-category-tag" th:text="${expense.category}">Food</span>
                             </td>
                             <td class="b-td-pink">$<span th:text="${#numbers.formatDecimal(expense.amount,1,2)}">0.00</span></td>
-                            <td>
+                            <td style="white-space:nowrap;">
+                                <a th:href="${selectedMonth != null}
+                                        ? @{/budget(edit=${expense.id}, month=${selectedMonth})}
+                                        : @{/budget(edit=${expense.id})}"
+                                   title="Edit expense"
+                                   style="margin-right:6px;text-decoration:none;color:var(--text-secondary);">✎</a>
                                 <button class="b-del-btn" onclick="confirmDelete([[${expense.id}]])">✕</button>
                             </td>
                         </tr>

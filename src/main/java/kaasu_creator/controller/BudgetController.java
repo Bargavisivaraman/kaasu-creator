@@ -48,8 +48,14 @@ public class BudgetController {
     @GetMapping("/budget")
     public String showBudgetPage(Authentication authentication,
                                  @RequestParam(name = "month", required = false) String monthParam,
+                                 @RequestParam(name = "edit", required = false) Long editId,
                                  Model model) {
         Long userId = currentUserService.requireUserId(authentication);
+
+        // ?edit=<id> pre-fills the edit card with an expense the user owns;
+        // an unknown or foreign id simply shows no card.
+        model.addAttribute("editingExpense",
+                editId == null ? null : budgetService.getExpense(editId, userId));
 
         // ?month=YYYY-MM narrows the table (and the analysis card computed
         // from it) to one calendar month; absent or unparseable means the
@@ -104,6 +110,39 @@ public class BudgetController {
         return "redirect:/budget";
     }
 
+
+    @PostMapping("/budget/edit")
+    public String editExpense(Authentication authentication,
+                              @RequestParam Long expenseId,
+                              @RequestParam String title,
+                              @RequestParam String category,
+                              @RequestParam BigDecimal amount,
+                              RedirectAttributes redirectAttributes) {
+        Long userId = currentUserService.requireUserId(authentication);
+
+        // Same rules as adding: the edit form is the add form pre-filled.
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            redirectAttributes.addFlashAttribute("error", "Amount must be greater than zero.");
+            return "redirect:/budget?edit=" + expenseId;
+        }
+        if (title == null || title.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Please give the expense a title.");
+            return "redirect:/budget?edit=" + expenseId;
+        }
+        String normalizedCategory = category == null ? "" : category.trim();
+        if (!CATEGORIES.contains(normalizedCategory)) {
+            normalizedCategory = "Other";
+        }
+
+        int updated = budgetService.updateExpense(expenseId, userId,
+                title.trim(), normalizedCategory, amount);
+        if (updated > 0) {
+            redirectAttributes.addFlashAttribute("success", "Expense updated.");
+        } else {
+            redirectAttributes.addFlashAttribute("error", "Expense not found.");
+        }
+        return "redirect:/budget";
+    }
 
     @GetMapping("/budget/export")
     public ResponseEntity<String> exportExpenses(Authentication authentication) {

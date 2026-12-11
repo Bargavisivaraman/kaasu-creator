@@ -69,6 +69,22 @@ public class BudgetService {
     }
 
     /**
+     * Load one expense the given user owns, or null.
+     */
+    public Expense getExpense(Long expenseId, Long userId) {
+        return expenseDao.findByIdAndUserId(expenseId, userId);
+    }
+
+    /**
+     * Update an expense the given user owns. Returns rows affected (0 when
+     * the expense does not exist or belongs to another user).
+     */
+    public int updateExpense(Long expenseId, Long userId, String title, String category,
+                             BigDecimal amount) {
+        return expenseDao.updateByIdAndUserId(expenseId, userId, title, category, amount);
+    }
+
+    /**
      * Delete an expense owned by the given user. Returns the number of rows
      * deleted (0 if the expense does not exist or belongs to another user).
      */
