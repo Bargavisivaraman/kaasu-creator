@@ -73,6 +73,13 @@ public class BudgetController {
             model.addAttribute("expenses", budgetService.getExpensesForMonth(userId, month));
             model.addAttribute("total", budgetService.getTotalForMonth(userId, month));
             model.addAttribute("selectedMonth", month.toString());
+
+            // Arrows step one month at a time; the forward arrow stops at the
+            // current month, matching the insights page.
+            java.time.YearMonth current = java.time.YearMonth.now();
+            model.addAttribute("prevMonth", month.minusMonths(1).toString());
+            model.addAttribute("nextMonth",
+                    month.isBefore(current) ? month.plusMonths(1).toString() : null);
         } else {
             model.addAttribute("expenses", budgetService.getExpensesByUser(userId));
             model.addAttribute("total", budgetService.getTotalExpenses(userId));

@@ -98,6 +98,10 @@
                 <input type="month" name="month" th:value="${selectedMonth}"
                        style="padding:6px;">
                 <button type="submit" class="btn-pink" style="padding:6px 14px;">Filter</button>
+                <a th:if="${selectedMonth != null}" th:href="@{/budget(month=${prevMonth})}"
+                   title="Previous month" style="text-decoration:none;">←</a>
+                <a th:if="${nextMonth != null}" th:href="@{/budget(month=${nextMonth})}"
+                   title="Next month" style="text-decoration:none;">→</a>
                 <a th:if="${selectedMonth != null}" href="/budget"
                    style="color:var(--text-secondary);text-decoration:underline;">All time</a>
             </form>
