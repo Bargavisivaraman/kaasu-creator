@@ -7,6 +7,25 @@ aims to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+* Expense editing in place (`?edit=<id>` + `POST /budget/edit`): each table
+  row links to a pre-filled edit card shown only for an expense the user
+  owns, with the same validation and category normalization as adding, an
+  owner-scoped update, and the month filter preserved on the way in
+* Notes on extra-income entries: an optional field on the add form, shown
+  under the source in the entry list and exported as a fourth CSV column;
+  blank notes are stored as null
+* Month arrows on the budget page's filter: step one month back or forward,
+  with the forward arrow clamped at the current month like the insights page
+
+### Fixed
+* The expense table 500ed for any user with expenses: the date cell called
+  `#temporals.format` on a `java.sql.Timestamp`, which `#temporals` does not
+  accept; it now uses `#dates`. Broken since the initial commit and masked
+  because the render smoke test seeded no expenses
+* The expense delete button was dead: its `onclick` relied on `[[...]]`
+  inlining, which never runs inside attribute values, and the JS-built form
+  it meant to submit carried no CSRF token; it is now a real per-row form
+
 * Goal deletion (`POST /goal/delete`): an owner-scoped delete with a
   confirm-guarded button on each goal card; the goal's roadmap rows cascade
   with it, and a zero row count flashes "Goal not found" without revealing
