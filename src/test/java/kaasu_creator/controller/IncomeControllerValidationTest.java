@@ -1,5 +1,6 @@
 package kaasu_creator.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -153,5 +154,38 @@ class IncomeControllerValidationTest {
         mockMvc.perform(post("/income/delete").param("incomeId", "99"))
                 .andExpect(redirectedUrl("/income"))
                 .andExpect(flash().attributeExists("errorMessage"));
+    }
+
+    @Test
+    void extraIncome_savesTrimmedNotesAndNullsBlankOnes() throws Exception {
+        auth();
+
+        mockMvc.perform(post("/income/save")
+                        .param("sourceName", "Sold textbooks", "Cashback")
+                        .param("amount", "80.00", "5.00")
+                        .param("notes", "  paid in cash  ", "   "))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        org.mockito.ArgumentCaptor<kaasu_creator.model.Income> captor =
+                org.mockito.ArgumentCaptor.forClass(kaasu_creator.model.Income.class);
+        verify(incomeService, org.mockito.Mockito.times(2)).addIncome(captor.capture());
+        assertThat(captor.getAllValues().get(0).getNotes()).isEqualTo("paid in cash");
+        assertThat(captor.getAllValues().get(1).getNotes()).isNull();
+    }
+
+    @Test
+    void extraIncome_savesWithoutAnyNotesParam() throws Exception {
+        auth();
+
+        mockMvc.perform(post("/income/save")
+                        .param("sourceName", "Gift")
+                        .param("amount", "25.00"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        org.mockito.ArgumentCaptor<kaasu_creator.model.Income> captor =
+                org.mockito.ArgumentCaptor.forClass(kaasu_creator.model.Income.class);
+        verify(incomeService).addIncome(captor.capture());
+        assertThat(captor.getValue().getNotes()).isNull();
     }
 }
