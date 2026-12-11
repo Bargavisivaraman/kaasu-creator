@@ -4,8 +4,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 
 import java.math.BigDecimal;
@@ -212,5 +215,24 @@ class BudgetControllerValidationTest {
                 .andExpect(flash().attributeExists("success"));
 
         verify(budgetService).updateExpense(7L, 1L, "Latte", "Other", new BigDecimal("5.25"));
+    }
+
+    @Test
+    void monthFilter_addsArrowTargetsForAPastMonth() throws Exception {
+        mockMvc.perform(get("/budget").param("month", "2026-10"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("prevMonth", "2026-09"))
+                .andExpect(model().attribute("nextMonth", "2026-11"));
+    }
+
+    @Test
+    void monthFilter_hidesTheForwardArrowAtTheCurrentMonth() throws Exception {
+        String current = java.time.YearMonth.now().toString();
+
+        mockMvc.perform(get("/budget").param("month", current))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("prevMonth",
+                        java.time.YearMonth.now().minusMonths(1).toString()))
+                .andExpect(model().attribute("nextMonth", org.hamcrest.Matchers.nullValue()));
     }
 }
