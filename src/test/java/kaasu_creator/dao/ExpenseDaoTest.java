@@ -171,4 +171,40 @@ class ExpenseDaoTest {
         assertThat(expenses).extracting("title")
                 .containsExactly("Snacks", "Groceries"); // newest first, boundary rows out
     }
+
+    @Test
+    void updateByIdAndUserId_changesOnlyTheOwnersRow() {
+        insertExpenseOn(userId, "Coffee", "Food", "4.50", "2026-11-05 09:00:00");
+        Long id = expenseDao.findByUserId(userId).get(0).getId();
+
+        int updated = expenseDao.updateByIdAndUserId(id, userId, "Latte", "Food",
+                new BigDecimal("5.25"));
+
+        assertThat(updated).isEqualTo(1);
+        var row = expenseDao.findByIdAndUserId(id, userId);
+        assertThat(row.getTitle()).isEqualTo("Latte");
+        assertThat(row.getAmount()).isEqualByComparingTo("5.25");
+    }
+
+    @Test
+    void updateByIdAndUserId_ignoresAnotherUsersRow() {
+        Long otherUserId = insertOtherUser();
+        insertExpenseOn(userId, "Coffee", "Food", "4.50", "2026-11-05 09:00:00");
+        Long id = expenseDao.findByUserId(userId).get(0).getId();
+
+        int updated = expenseDao.updateByIdAndUserId(id, otherUserId, "Hijacked", "Other",
+                new BigDecimal("0.01"));
+
+        assertThat(updated).isZero();
+        assertThat(expenseDao.findByIdAndUserId(id, userId).getTitle()).isEqualTo("Coffee");
+    }
+
+    @Test
+    void findByIdAndUserId_isNullForAForeignRow() {
+        Long otherUserId = insertOtherUser();
+        insertExpenseOn(userId, "Coffee", "Food", "4.50", "2026-11-05 09:00:00");
+        Long id = expenseDao.findByUserId(userId).get(0).getId();
+
+        assertThat(expenseDao.findByIdAndUserId(id, otherUserId)).isNull();
+    }
 }

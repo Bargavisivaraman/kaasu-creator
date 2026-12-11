@@ -155,4 +155,62 @@ class BudgetControllerValidationTest {
         verify(budgetService).getExpensesByUser(1L);
         verify(budgetService, never()).getExpensesForMonth(any(), any());
     }
+
+    @Test
+    void editExpense_updatesAndConfirms() throws Exception {
+        when(budgetService.updateExpense(7L, 1L, "Latte", "Food", new BigDecimal("5.25")))
+                .thenReturn(1);
+
+        mockMvc.perform(post("/budget/edit")
+                        .param("expenseId", "7")
+                        .param("title", "  Latte  ")
+                        .param("category", "Food")
+                        .param("amount", "5.25"))
+                .andExpect(redirectedUrl("/budget"))
+                .andExpect(flash().attributeExists("success"));
+
+        verify(budgetService).updateExpense(7L, 1L, "Latte", "Food", new BigDecimal("5.25"));
+    }
+
+    @Test
+    void editExpense_rejectsNonPositiveAmountAndReturnsToTheCard() throws Exception {
+        mockMvc.perform(post("/budget/edit")
+                        .param("expenseId", "7")
+                        .param("title", "Latte")
+                        .param("category", "Food")
+                        .param("amount", "0"))
+                .andExpect(redirectedUrl("/budget?edit=7"))
+                .andExpect(flash().attributeExists("error"));
+
+        verify(budgetService, never()).updateExpense(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void editExpense_flashesNotFoundWhenTheOwnerScopedUpdateMatchesNothing() throws Exception {
+        when(budgetService.updateExpense(99L, 1L, "Latte", "Food", new BigDecimal("5.25")))
+                .thenReturn(0);
+
+        mockMvc.perform(post("/budget/edit")
+                        .param("expenseId", "99")
+                        .param("title", "Latte")
+                        .param("category", "Food")
+                        .param("amount", "5.25"))
+                .andExpect(redirectedUrl("/budget"))
+                .andExpect(flash().attributeExists("error"));
+    }
+
+    @Test
+    void editExpense_normalizesACraftedCategoryToOther() throws Exception {
+        when(budgetService.updateExpense(7L, 1L, "Latte", "Other", new BigDecimal("5.25")))
+                .thenReturn(1);
+
+        mockMvc.perform(post("/budget/edit")
+                        .param("expenseId", "7")
+                        .param("title", "Latte")
+                        .param("category", "=EVIL()")
+                        .param("amount", "5.25"))
+                .andExpect(flash().attributeExists("success"));
+
+        verify(budgetService).updateExpense(7L, 1L, "Latte", "Other", new BigDecimal("5.25"));
+    }
 }
