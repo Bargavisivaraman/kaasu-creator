@@ -313,6 +313,11 @@
                     <input type="number" step="0.01" min="0.01" name="amount" required
                            placeholder="0.00" style="width:120px;">
                 </div>
+                <div style="flex:1;min-width:180px;">
+                    <span class="field-label">Notes <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></span>
+                    <input type="text" name="notes" maxlength="500"
+                           placeholder="e.g. paid in cash">
+                </div>
                 <button type="submit" class="btn-red">Add</button>
             </form>
         </div>
@@ -336,7 +341,11 @@
                 </thead>
                 <tbody>
                     <tr th:each="inc : ${extraIncomes}">
-                        <td th:text="${inc.source}">Source</td>
+                        <td>
+                            <span th:text="${inc.source}">Source</span>
+                            <div th:if="${inc.notes != null}" th:text="${inc.notes}"
+                                 style="color:var(--text-secondary);font-size:0.85rem;">note</div>
+                        </td>
                         <td th:text="${inc.incomeDate != null} ?
                                 ${#dates.format(inc.incomeDate,'MMM dd, yyyy')} : '—'">—</td>
                         <td class="td-red"

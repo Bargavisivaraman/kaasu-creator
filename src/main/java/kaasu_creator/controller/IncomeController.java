@@ -270,6 +270,7 @@ public class IncomeController {
     public String saveIncomeEntries(
             @RequestParam(value = "sourceName", required = false) List<String> sourceNames,
             @RequestParam(value = "amount",     required = false) List<BigDecimal> amounts,
+            @RequestParam(value = "notes",      required = false) List<String> notes,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
 
@@ -291,8 +292,14 @@ public class IncomeController {
                 if (source == null || source.isBlank() || amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
                     continue;
                 }
+                // Notes are optional; a blank note is stored as null so the
+                // list and export render a clean empty cell instead of "  ".
+                String note = (notes != null && notes.size() > i) ? notes.get(i) : null;
+                if (note != null && note.isBlank()) {
+                    note = null;
+                }
                 toSave.add(new Income(null, userId, "EXTRA", source.trim(), amount,
-                        new Date(System.currentTimeMillis()), null));
+                        new Date(System.currentTimeMillis()), note == null ? null : note.trim()));
             }
 
             if (toSave.isEmpty()) {
