@@ -120,7 +120,9 @@
                     </thead>
                     <tbody>
                         <tr th:each="expense : ${expenses}">
-                            <td class="b-td-muted" th:text="${#temporals.format(expense.date,'MMM dd, yyyy')}">Jan 01</td>
+                            <!-- expense.date is a java.sql.Timestamp, so #dates (java.util.Date
+     and subclasses), not #temporals (java.time only), must format it. -->
+<td class="b-td-muted" th:text="${#dates.format(expense.date,'MMM dd, yyyy')}">Jan 01</td>
                             <td th:text="${expense.title}">Item</td>
                             <td>
                                 <span class="b-category-tag" th:text="${expense.category}">Food</span>
@@ -132,7 +134,14 @@
                                         : @{/budget(edit=${expense.id})}"
                                    title="Edit expense"
                                    style="margin-right:6px;text-decoration:none;color:var(--text-secondary);">✎</a>
-                                <button class="b-del-btn" onclick="confirmDelete([[${expense.id}]])">✕</button>
+                                <!-- A real form (not a JS-built one): [[...]] inlining
+                                     never ran inside the old onclick attribute, and a
+                                     dynamically created form carries no CSRF token. -->
+                                <form th:action="@{/budget/delete}" method="post" style="display:inline;"
+                                      onsubmit="return confirm('Delete this expense? This cannot be undone.');">
+                                    <input type="hidden" name="expenseId" th:value="${expense.id}">
+                                    <button type="submit" class="b-del-btn">✕</button>
+                                </form>
                             </td>
                         </tr>
                     </tbody>

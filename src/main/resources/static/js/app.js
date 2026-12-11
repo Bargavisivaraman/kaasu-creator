@@ -129,25 +129,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// ===== EXPENSE DELETION =====
-// Confirm before deleting
-function confirmDelete(expenseId) {
-    if (confirm('Delete this expense? This cannot be undone.')) {
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '/budget/delete';
-
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'expenseId';
-        input.value = expenseId;
-
-        form.appendChild(input);
-        document.body.appendChild(form);
-        form.submit();
-    }
-}
-
 // ===== ROADMAP CHECKBOX =====
 function markWeekComplete(roadmapId, checked) {
     // This could be an AJAX call to update status
