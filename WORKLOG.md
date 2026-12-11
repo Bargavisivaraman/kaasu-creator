@@ -1,5 +1,27 @@
 # Worklog
 
+## 2026-12-11
+
+Ten commits, working straight off the TODO list. Suite grew from 196 to 209
+tests, all green.
+
+* feat: capture notes on extra-income entries (fb69005)
+* test: pin notes trimming, blank-to-null, and the optional notes param (9943637)
+* feat: include notes in the extra-income CSV export (33f1ef8)
+* feat: edit an expense in place (429beb2)
+* fix: repair the expense table's date cell and delete button (8929af4)
+* test: cover expense editing end to end and render the table with data (128be75)
+* feat: step through months with arrows on the budget filter (7ae0d8d)
+* test: pin the month arrows' targets and the forward clamp (9c6d3c3)
+* docs: record the expense editing, notes, arrows, and table fixes (95ea2e8)
+* docs: this entry and a refreshed TODO list
+
+The day's find: the new render test (the first to seed a real expense row)
+exposed that the budget page has 500ed since April for any user with
+expenses (`#temporals` on a `Timestamp`), and that the delete button never
+worked (`[[...]]` inlining in an attribute, plus a CSRF-less JS form). Both
+fixed in 8929af4.
+
 ## 2026-12-09
 
 Ten commits, suite at 196 tests, all green.
