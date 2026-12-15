@@ -188,4 +188,69 @@ class IncomeControllerValidationTest {
         verify(incomeService).addIncome(captor.capture());
         assertThat(captor.getValue().getNotes()).isNull();
     }
+
+    @Test
+    void editIncome_updatesAndReturnsToTheExtraTab() throws Exception {
+        auth();
+        when(incomeService.updateIncome(7L, 1L, "Birthday gift",
+                new java.math.BigDecimal("120.00"), "from grandma")).thenReturn(1);
+
+        mockMvc.perform(post("/income/edit")
+                        .param("incomeId", "7")
+                        .param("sourceName", "  Birthday gift  ")
+                        .param("amount", "120.00")
+                        .param("notes", "from grandma"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attribute("activeTab", "extra"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        verify(incomeService).updateIncome(7L, 1L, "Birthday gift",
+                new java.math.BigDecimal("120.00"), "from grandma");
+    }
+
+    @Test
+    void editIncome_treatsABlankNoteAsNull() throws Exception {
+        auth();
+        when(incomeService.updateIncome(7L, 1L, "Gift",
+                new java.math.BigDecimal("100"), null)).thenReturn(1);
+
+        mockMvc.perform(post("/income/edit")
+                        .param("incomeId", "7")
+                        .param("sourceName", "Gift")
+                        .param("amount", "100")
+                        .param("notes", "   "))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        verify(incomeService).updateIncome(7L, 1L, "Gift",
+                new java.math.BigDecimal("100"), null);
+    }
+
+    @Test
+    void editIncome_rejectsANonPositiveAmountAndReturnsToTheCard() throws Exception {
+        auth();
+
+        mockMvc.perform(post("/income/edit")
+                        .param("incomeId", "7")
+                        .param("sourceName", "Gift")
+                        .param("amount", "0"))
+                .andExpect(redirectedUrl("/income?editIncome=7"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        verify(incomeService, org.mockito.Mockito.never())
+                .updateIncome(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void editIncome_flashesNotFoundWhenTheOwnerScopedUpdateMatchesNothing() throws Exception {
+        auth();
+        when(incomeService.updateIncome(99L, 1L, "Gift",
+                new java.math.BigDecimal("100"), null)).thenReturn(0);
+
+        mockMvc.perform(post("/income/edit")
+                        .param("incomeId", "99")
+                        .param("sourceName", "Gift")
+                        .param("amount", "100"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("errorMessage"));
+    }
 }
