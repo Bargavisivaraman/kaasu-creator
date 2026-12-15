@@ -7,6 +7,16 @@ aims to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+* Extra-income entry editing in place (`?editIncome=<id>` + `POST /income/edit`):
+  each entry links to a pre-filled edit card on the extra tab, shown only for
+  an entry the user owns, with the same validation as adding and an
+  owner-scoped update; notes can be edited or cleared
+* Month-aware budget export: `/budget/export?month=YYYY-MM` exports the same
+  rows the filtered page shows under `expenses-<YYYY-MM>.csv`, and the page's
+  export link carries the active filter
+* Real-data render tests: the income, goal, insights, and budget pages now
+  render in tests with seeded rows, exercising the row loops and pre-filled
+  cards that empty-state smoke tests never reach
 * Expense editing in place (`?edit=<id>` + `POST /budget/edit`): each table
   row links to a pre-filled edit card shown only for an expense the user
   owns, with the same validation and category normalization as adding, an
