@@ -152,15 +152,33 @@ public class BudgetController {
     }
 
     @GetMapping("/budget/export")
-    public ResponseEntity<String> exportExpenses(Authentication authentication) {
+    public ResponseEntity<String> exportExpenses(Authentication authentication,
+            @RequestParam(name = "month", required = false) String monthParam) {
         Long userId = currentUserService.requireUserId(authentication);
+
+        // ?month=YYYY-MM exports the same rows the filtered page shows;
+        // absent or unparseable keeps the all-time export this always was.
+        java.time.YearMonth month = null;
+        if (monthParam != null && !monthParam.isBlank()) {
+            try {
+                month = java.time.YearMonth.parse(monthParam.trim());
+            } catch (java.time.format.DateTimeParseException e) {
+                month = null;
+            }
+        }
+        java.util.List<Expense> rows = month == null
+                ? budgetService.getExpensesByUser(userId)
+                : budgetService.getExpensesForMonth(userId, month);
+        String filename = month == null ? "expenses.csv" : "expenses-" + month + ".csv";
+
         StringBuilder csv = new StringBuilder(Csv.row("Title", "Category", "Amount", "Date"));
-        for (Expense e : budgetService.getExpensesByUser(userId)) {
+        for (Expense e : rows) {
             csv.append(Csv.row(e.getTitle(), e.getCategory(), e.getAmount(), e.getDate()));
         }
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType("text/csv"))
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"expenses.csv\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + filename + "\"")
                 .body(csv.toString());
     }
 
