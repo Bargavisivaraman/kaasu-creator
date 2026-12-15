@@ -10,12 +10,16 @@ Ideas for upcoming sessions, grounded in the current code:
       (2026-12-11).
 - [ ] Insights: a 6-month spending trend strip (sumBetween already supports
       arbitrary windows).
-- [ ] Edit an extra-income entry: entries now carry notes worth correcting,
-      and the expense edit card is a ready pattern to mirror.
-- [ ] Render tests that seed real rows for the other pages (income tabs,
-      goals, insights): the budget one caught two April-old bugs that the
-      empty-state smoke test never could.
-- [ ] Month filter on the insights export link: the page is month-aware but
-      the budget export always exports all time.
+- [x] Edit an extra-income entry (2026-12-14).
+- [x] Render tests that seed real rows for the other pages (2026-12-14);
+      they found no new bugs — the remaining loops are healthy.
+- [x] Month-aware budget export (2026-12-14).
+- [ ] Edit a job's name and hourly wage: jobs are add-only today, and a wage
+      typo skews every timesheet total built on it.
+- [ ] Flash messages on the budget page use "success"/"error" while the rest
+      of the app uses "successMessage"/"errorMessage"; unify so the shared
+      fragment can render all of them.
+- [ ] Paginate or cap the timesheet history tab: it renders every entry ever
+      logged in one table.
 - [ ] Rotate the leaked Supabase password and delete the old kiran-owned
       repo copy (owner action, outside this codebase).

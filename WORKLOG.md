@@ -1,5 +1,27 @@
 # Worklog
 
+## 2026-12-14
+
+Ten commits, again straight off the TODO list. Suite grew from 209 to 224
+tests, all green.
+
+* feat: edit an extra-income entry in place (07e2e04)
+* test: pin the income update's owner scoping and notes handling (e07ff66)
+* test: cover the income edit endpoint's outcomes (b0207ce)
+* feat: export the filtered month from the budget page (94b57be)
+* feat: honor the month param in the budget export endpoint (ef37b6c)
+* test: pin the export's month rows, filename, and garbage fallback (91ada14)
+* test: render the income, goal, and insights pages with real rows (1d61d16)
+* docs: reflect editing, notes, and month-aware exports in the features list (ed81be3)
+* docs: record the income editing, month-aware export, and render tests
+* docs: this entry and a refreshed TODO list
+
+Note on 94b57be/ef37b6c: the export feature was meant to land as one commit,
+but only the template link made it into the first one (a scripted edit
+silently skipped the controller half); ef37b6c is the endpoint, committed as
+a follow-up rather than rewriting pushed history. The real-data render tests
+found no new bugs this time — the other pages' loops are healthy.
+
 ## 2026-12-11
 
 Ten commits, working straight off the TODO list. Suite grew from 196 to 209
