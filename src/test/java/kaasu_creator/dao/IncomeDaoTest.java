@@ -95,4 +95,60 @@ class IncomeDaoTest {
         assertThat(deleted).isZero();
         assertThat(incomeDao.findByUserId(userId)).hasSize(1);
     }
+
+    private Long insertOtherUser() {
+        jdbc.update("INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)",
+                "Other", "other@example.com", "hash");
+        return jdbc.queryForObject("SELECT id FROM users WHERE email = ?", Long.class,
+                "other@example.com");
+    }
+
+    @Test
+    void updateByIdAndUserId_changesOnlyTheOwnersEntry() {
+        incomeDao.save(income("EXTRA", "Gift", "100"));
+        Long id = incomeDao.findByUserId(userId).get(0).getId();
+
+        int updated = incomeDao.updateByIdAndUserId(id, userId, "Birthday gift",
+                new BigDecimal("120.00"), "from grandma");
+
+        assertThat(updated).isEqualTo(1);
+        Income row = incomeDao.findByIdAndUserId(id, userId);
+        assertThat(row.getSource()).isEqualTo("Birthday gift");
+        assertThat(row.getAmount()).isEqualByComparingTo("120.00");
+        assertThat(row.getNotes()).isEqualTo("from grandma");
+    }
+
+    @Test
+    void updateByIdAndUserId_canClearNotes() {
+        Income withNote = income("EXTRA", "Gift", "100");
+        withNote.setNotes("temp note");
+        incomeDao.save(withNote);
+        Long id = incomeDao.findByUserId(userId).get(0).getId();
+
+        incomeDao.updateByIdAndUserId(id, userId, "Gift", new BigDecimal("100"), null);
+
+        assertThat(incomeDao.findByIdAndUserId(id, userId).getNotes()).isNull();
+    }
+
+    @Test
+    void updateByIdAndUserId_ignoresAnotherUsersEntry() {
+        Long otherUserId = insertOtherUser();
+        incomeDao.save(income("EXTRA", "Gift", "100"));
+        Long id = incomeDao.findByUserId(userId).get(0).getId();
+
+        int updated = incomeDao.updateByIdAndUserId(id, otherUserId, "Hijacked",
+                new BigDecimal("0.01"), null);
+
+        assertThat(updated).isZero();
+        assertThat(incomeDao.findByIdAndUserId(id, userId).getSource()).isEqualTo("Gift");
+    }
+
+    @Test
+    void findByIdAndUserId_isNullForAForeignEntry() {
+        Long otherUserId = insertOtherUser();
+        incomeDao.save(income("EXTRA", "Gift", "100"));
+        Long id = incomeDao.findByUserId(userId).get(0).getId();
+
+        assertThat(incomeDao.findByIdAndUserId(id, otherUserId)).isNull();
+    }
 }
