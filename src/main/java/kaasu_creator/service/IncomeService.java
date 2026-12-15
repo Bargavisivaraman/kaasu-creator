@@ -64,6 +64,22 @@ public class IncomeService {
      * Delete an income entry owned by the given user. Returns the number of
      * rows deleted (0 if the entry does not exist or belongs to another user).
      */
+    /**
+     * Load one extra-income entry the given user owns, or null.
+     */
+    public kaasu_creator.model.Income getIncome(Long incomeId, Long userId) {
+        return incomeDao.findByIdAndUserId(incomeId, userId);
+    }
+
+    /**
+     * Update an entry the given user owns. Returns rows affected (0 when the
+     * entry does not exist or belongs to another user).
+     */
+    public int updateIncome(Long incomeId, Long userId, String source,
+                            BigDecimal amount, String notes) {
+        return incomeDao.updateByIdAndUserId(incomeId, userId, source, amount, notes);
+    }
+
     public int deleteIncome(Long incomeId, Long userId) {
         return incomeDao.deleteByIdAndUserId(incomeId, userId);
     }

@@ -295,7 +295,34 @@
          backend (/income/save, extraIncomes, dashboard totals) predates this
          panel; this is the first UI that renders it. -->
     <div id="tab-extra" class="tab-panel">
-        <div class="mini-card">
+        <!-- Edit card: shown when ?editIncome=<id> names an entry the user
+             owns; it is the add form pre-filled, posting to /income/edit. -->
+        <div class="mini-card" th:if="${editingIncome != null}">
+            <h2>Edit Extra Income</h2>
+            <form th:action="@{/income/edit}" method="post" class="add-form"
+                  style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+                <input type="hidden" name="incomeId" th:value="${editingIncome.id}">
+                <div>
+                    <span class="field-label">Source</span>
+                    <input type="text" name="sourceName" required maxlength="255"
+                           th:value="${editingIncome.source}">
+                </div>
+                <div>
+                    <span class="field-label">Amount ($)</span>
+                    <input type="number" step="0.01" min="0.01" name="amount" required
+                           th:value="${editingIncome.amount}" style="width:120px;">
+                </div>
+                <div style="flex:1;min-width:180px;">
+                    <span class="field-label">Notes <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></span>
+                    <input type="text" name="notes" maxlength="500"
+                           th:value="${editingIncome.notes}">
+                </div>
+                <button type="submit" class="btn-red">Save</button>
+                <a href="/income?tab=extra" style="align-self:center;color:var(--text-secondary);text-decoration:underline;">Cancel</a>
+            </form>
+        </div>
+
+        <div class="mini-card" th:if="${editingIncome == null}">
             <h2>Add Extra Income</h2>
             <p style="color:var(--text-secondary);font-size:0.9rem;margin:5px 0 15px;">
                 One-off money that isn't from logged work hours — it still counts
@@ -350,7 +377,10 @@
                                 ${#dates.format(inc.incomeDate,'MMM dd, yyyy')} : '—'">—</td>
                         <td class="td-red"
                             th:text="'$' + ${#numbers.formatDecimal(inc.amount,1,2)}">$0.00</td>
-                        <td>
+                        <td style="white-space:nowrap;">
+                            <a th:href="@{/income(editIncome=${inc.id}, tab='extra')}"
+                               title="Edit entry"
+                               style="margin-right:6px;text-decoration:none;color:var(--text-secondary);">✎</a>
                             <form th:action="@{/income/delete}" method="post"
                                   onsubmit="return confirm('Delete this income entry?');"
                                   style="display:inline;">

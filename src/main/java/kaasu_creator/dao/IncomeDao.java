@@ -102,6 +102,24 @@ public class IncomeDao {
         }
     }
 
+    // FIND one extra-income entry, scoped to its owner. Returns null when it
+    // does not exist or belongs to someone else, without saying which.
+    public Income findByIdAndUserId(Long id, Long userId) {
+        String sql = "SELECT id, user_id, income_type, source, amount, income_date, notes "
+                   + "FROM incomes WHERE id = ? AND user_id = ?";
+        List<Income> rows = jdbc.query(sql, incomeRowMapper, id, userId);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    // UPDATE an entry's editable fields, scoped to its owner. Returns the
+    // number of rows affected (0 when missing or not theirs).
+    public int updateByIdAndUserId(Long id, Long userId, String source,
+                                   java.math.BigDecimal amount, String notes) {
+        String sql = "UPDATE incomes SET source = ?, amount = ?, notes = ? "
+                   + "WHERE id = ? AND user_id = ?";
+        return jdbc.update(sql, source, amount, notes, id, userId);
+    }
+
     // DELETE an income entry, scoped to its owner so a user cannot delete
     // another user's entry by guessing its id. Returns rows affected.
     public int deleteByIdAndUserId(Long id, Long userId) {

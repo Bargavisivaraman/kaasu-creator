@@ -55,7 +55,8 @@ public class IncomeController {
             Authentication authentication,
             Model model,
             @RequestParam(required = false) String tab,
-            @RequestParam(required = false) Long selectedJobId) {
+            @RequestParam(required = false) Long selectedJobId,
+            @RequestParam(required = false) Long editIncome) {
 
         var userOptional = userDao.findByEmail(authentication.getName());
         if (userOptional.isEmpty()) {
@@ -80,6 +81,11 @@ public class IncomeController {
         model.addAttribute("jobs", jobs);
         model.addAttribute("allEntries", allEntries);
         model.addAttribute("extraIncomes", extraIncomes);
+
+        // ?editIncome=<id> pre-fills the edit card on the extra tab with an
+        // entry the user owns; an unknown or foreign id shows no card.
+        model.addAttribute("editingIncome",
+                editIncome == null ? null : incomeService.getIncome(editIncome, userId));
         model.addAttribute("totalEarned", totalEarned);
         model.addAttribute("selectedJobId", selectedJobId);
 
@@ -262,6 +268,37 @@ public class IncomeController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Error deleting income entry: " + e.getMessage());
+        }
+        return "redirect:/income";
+    }
+
+    // ── POST /income/edit (extra income) ───────────────────────────────────────
+    @PostMapping("/income/edit")
+    public String editIncomeEntry(
+            @RequestParam Long incomeId,
+            @RequestParam String sourceName,
+            @RequestParam BigDecimal amount,
+            @RequestParam(required = false) String notes,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("activeTab", "extra");
+        Long userId = getUserId(authentication);
+
+        // Same rules as adding: the edit card is the add form pre-filled.
+        if (sourceName == null || sourceName.isBlank()
+                || amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            redirectAttributes.addFlashAttribute("errorMessage",
+                    "A source and an amount above zero are required.");
+            return "redirect:/income?editIncome=" + incomeId;
+        }
+        String note = (notes == null || notes.isBlank()) ? null : notes.trim();
+
+        int updated = incomeService.updateIncome(incomeId, userId,
+                sourceName.trim(), amount, note);
+        if (updated > 0) {
+            redirectAttributes.addFlashAttribute("successMessage", "Income entry updated.");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Income entry not found.");
         }
         return "redirect:/income";
     }
