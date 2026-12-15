@@ -235,4 +235,35 @@ class BudgetControllerValidationTest {
                         java.time.YearMonth.now().minusMonths(1).toString()))
                 .andExpect(model().attribute("nextMonth", org.hamcrest.Matchers.nullValue()));
     }
+
+    @Test
+    void export_honorsTheMonthFilterInRowsAndFilename() throws Exception {
+        when(budgetService.getExpensesForMonth(1L, java.time.YearMonth.parse("2026-10")))
+                .thenReturn(java.util.List.of(new kaasu_creator.model.Expense(
+                        1L, 1L, "Groceries", "Food", new java.math.BigDecimal("42.50"),
+                        java.sql.Timestamp.valueOf("2026-10-05 12:00:00"))));
+
+        mockMvc.perform(get("/budget/export").param("month", "2026-10"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().string("Content-Disposition",
+                                "attachment; filename=\"expenses-2026-10.csv\""))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .content().string(org.hamcrest.Matchers.containsString("\"Groceries\"")));
+
+        verify(budgetService, org.mockito.Mockito.never()).getExpensesByUser(any());
+    }
+
+    @Test
+    void export_fallsBackToAllTimeForAGarbageMonth() throws Exception {
+        when(budgetService.getExpensesByUser(1L)).thenReturn(java.util.List.of());
+
+        mockMvc.perform(get("/budget/export").param("month", "pumpkin"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().string("Content-Disposition",
+                                "attachment; filename=\"expenses.csv\""));
+
+        verify(budgetService).getExpensesByUser(1L);
+    }
 }
