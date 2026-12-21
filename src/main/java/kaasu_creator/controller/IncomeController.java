@@ -56,7 +56,8 @@ public class IncomeController {
             Model model,
             @RequestParam(required = false) String tab,
             @RequestParam(required = false) Long selectedJobId,
-            @RequestParam(required = false) Long editIncome) {
+            @RequestParam(required = false) Long editIncome,
+            @RequestParam(required = false) Long editJob) {
 
         var userOptional = userDao.findByEmail(authentication.getName());
         if (userOptional.isEmpty()) {
@@ -81,6 +82,11 @@ public class IncomeController {
         model.addAttribute("jobs", jobs);
         model.addAttribute("allEntries", allEntries);
         model.addAttribute("extraIncomes", extraIncomes);
+
+        // ?editJob=<id> pre-fills the edit panel on the jobs tab with a job
+        // the user owns; an unknown or foreign id shows no panel.
+        model.addAttribute("editingJob",
+                editJob == null ? null : jobService.getJobByIdAndUser(editJob, userId).orElse(null));
 
         // ?editIncome=<id> pre-fills the edit card on the extra tab with an
         // entry the user owns; an unknown or foreign id shows no card.
@@ -130,6 +136,47 @@ public class IncomeController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Error adding job: " + e.getMessage());
+        }
+        return "redirect:/income";
+    }
+
+    // ── POST /income/job/edit ──────────────────────────────────────────────────
+    @PostMapping("/income/job/edit")
+    public String editJob(
+            @RequestParam Long jobId,
+            @RequestParam String jobName,
+            @RequestParam BigDecimal hourlyWage,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("activeTab", "jobs");
+
+        // Same rules as adding a job: the edit panel is the add panel pre-filled.
+        if (jobName == null || jobName.isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Please give the job a name.");
+            return "redirect:/income?editJob=" + jobId;
+        }
+        if (hourlyWage == null || hourlyWage.compareTo(BigDecimal.ZERO) < 0) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Hourly wage can't be negative.");
+            return "redirect:/income?editJob=" + jobId;
+        }
+
+        Long userId = getUserId(authentication);
+
+        // Load first so the owner-scoped update can keep the job's notes;
+        // the wage change flows into every timesheet total built on it.
+        var jobOpt = jobService.getJobByIdAndUser(jobId, userId);
+        if (jobOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Job not found.");
+            return "redirect:/income";
+        }
+        Job job = jobOpt.get();
+        job.setJobName(jobName.trim());
+        job.setHourlyWage(hourlyWage);
+        if (jobService.updateJob(job) > 0) {
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Job '" + jobName.trim() + "' updated.");
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Job not found.");
         }
         return "redirect:/income";
     }

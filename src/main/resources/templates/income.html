@@ -73,8 +73,33 @@
             </button>
         </div>
 
+        <!-- Edit job panel: shown when ?editJob=<id> names a job the user
+             owns; it is the add panel pre-filled, posting to /income/job/edit. -->
+        <div class="add-panel" th:if="${editingJob != null}" style="display:block;">
+            <h3>Edit Job</h3>
+            <form th:action="@{/income/job/edit}" method="post" class="add-form">
+                <input type="hidden" name="jobId" th:value="${editingJob.id}">
+                <div>
+                    <span class="field-label">Job Name</span>
+                    <input type="text" name="jobName" class="field-input"
+                           th:value="${editingJob.jobName}" required>
+                </div>
+                <div>
+                    <span class="field-label">Hourly Wage ($)</span>
+                    <input type="number" name="hourlyWage" class="field-input"
+                           step="0.01" min="0.01" th:value="${editingJob.hourlyWage}" required>
+                </div>
+                <button type="submit" class="btn-red">Save Changes</button>
+                <a href="/income" style="align-self:center;color:var(--text-secondary);text-decoration:underline;">Cancel</a>
+            </form>
+            <p style="color:var(--text-secondary);font-size:0.85rem;margin-top:8px;">
+                A wage change updates this job's earnings everywhere, including
+                already-logged hours.
+            </p>
+        </div>
+
         <!-- Add job panel (collapsible) -->
-        <div class="add-panel" id="add-panel">
+        <div class="add-panel" id="add-panel" th:if="${editingJob == null}">
             <h3>New Job</h3>
             <form th:action="@{/income/job/save}" method="post" class="add-form">
                 <div>
@@ -131,6 +156,8 @@
                             onclick="openLogTab(this)">
                         Log Hours
                     </button>
+                    <a th:href="@{/income(editJob=${job.id})}" title="Edit job"
+                       class="btn-log" style="text-decoration:none;">✎</a>
                     <form th:action="@{/income/job/delete}" method="post"
                           style="display:inline">
                         <input type="hidden" name="jobId" th:value="${job.id}">
