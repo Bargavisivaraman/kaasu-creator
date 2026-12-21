@@ -7,6 +7,19 @@ aims to follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+* Job editing in place (`?editJob=<id>` + `POST /income/job/edit`): an edit
+  panel on the jobs tab, shown only for a job the user owns, keeps the job's
+  notes and states that a wage change recomputes already-logged earnings
+* Six-month trend strip on Spending Insights: clickable bars for the viewed
+  month and the five before it, sized relative to the window's biggest month
+* Work-history cap: the history tab shows the 100 most recent entries
+  through a bounded query, the summary stat counts all of them, and a note
+  points at the CSV export for the full history
+
+### Changed
+* The budget page now flashes `successMessage`/`errorMessage` like every
+  other page, instead of its own `success`/`error`
+
 * Extra-income entry editing in place (`?editIncome=<id>` + `POST /income/edit`):
   each entry links to a pre-filled edit card on the extra tab, shown only for
   an entry the user owns, with the same validation as adding and an
