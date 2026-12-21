@@ -45,6 +45,10 @@ public class IncomeController {
         this.currentUserService = currentUserService;
     }
 
+    // How many work entries the history tab renders before pointing at the
+    // CSV export for the rest.
+    static final int HISTORY_LIMIT = 100;
+
     private Long getUserId(Authentication authentication) {
         return currentUserService.requireUserId(authentication);
     }
@@ -70,8 +74,12 @@ public class IncomeController {
         // Jobs with aggregated totals (single LEFT JOIN query)
         List<Job> jobs = jobService.getJobsWithSummary(userId);
 
-        // All work entries for history tab
-        List<TimesheetEntry> allEntries = timesheetService.getEntriesByUser(userId);
+        // History tab: the most recent entries only. Rendering every entry
+        // ever logged grows the page without bound; the CSV export remains
+        // the full history.
+        List<TimesheetEntry> allEntries =
+                timesheetService.getRecentEntriesByUser(userId, HISTORY_LIMIT);
+        int entryCount = timesheetService.countEntriesByUser(userId);
 
         // Extra income (kept for the optional extra section)
         List<Income> extraIncomes = incomeService.getExtraIncomesByUser(userId);
@@ -81,6 +89,8 @@ public class IncomeController {
 
         model.addAttribute("jobs", jobs);
         model.addAttribute("allEntries", allEntries);
+        model.addAttribute("entryCount", entryCount);
+        model.addAttribute("historyLimit", HISTORY_LIMIT);
         model.addAttribute("extraIncomes", extraIncomes);
 
         // ?editJob=<id> pre-fills the edit panel on the jobs tab with a job

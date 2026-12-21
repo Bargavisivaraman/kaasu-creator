@@ -21,6 +21,14 @@ public class TimesheetService {
         repository.save(entry);
     }
 
+    public List<TimesheetEntry> getRecentEntriesByUser(Long userId, int limit) {
+        return repository.findRecentByUserId(userId, limit);
+    }
+
+    public int countEntriesByUser(Long userId) {
+        return repository.countByUserId(userId);
+    }
+
     public List<TimesheetEntry> getEntriesByUser(Long userId) {
         return repository.findByUserId(userId);
     }

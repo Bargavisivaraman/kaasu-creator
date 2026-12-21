@@ -43,7 +43,7 @@
                 <div class="sl">Jobs</div>
             </div>
             <div class="sum-stat">
-                <div class="sv" th:text="${#lists.size(allEntries)}">0</div>
+                <div class="sv" th:text="${entryCount}">0</div>
                 <div class="sl">Entries</div>
             </div>
         </div>
@@ -256,6 +256,15 @@
                         th:text="${job.jobName}">Job</option>
             </select>
         </div>
+
+        <!-- Older entries beyond the cap live in the CSV export -->
+        <p th:if="${entryCount > historyLimit}"
+           style="color:var(--text-secondary);font-size:0.9rem;margin:0 0 10px;">
+            Showing the <span th:text="${historyLimit}">100</span> most recent of
+            <span th:text="${entryCount}">0</span> entries.
+            <a href="/timesheet/export" style="color:inherit;">Export the CSV</a>
+            for the full history.
+        </p>
 
         <!-- Empty -->
         <div class="empty" th:if="${#lists.isEmpty(allEntries)}">

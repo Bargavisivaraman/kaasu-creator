@@ -64,6 +64,29 @@ public class TimesheetRepository {
     }
 
     @SuppressWarnings("null")
+    // The most recent entries only, newest first — same JOIN and order as
+    // findByUserId, bounded for pages that render the list.
+    public List<TimesheetEntry> findRecentByUserId(Long userId, int limit) {
+        String sql = "SELECT te.id, te.user_id, te.job_id, te.work_date, te.hours_worked, te.notes, te.created_at, " +
+                     "j.job_name, j.hourly_wage " +
+                     "FROM timesheet_entries te " +
+                     "LEFT JOIN jobs j ON te.job_id = j.id " +
+                     "WHERE te.user_id = ? " +
+                     "ORDER BY te.work_date DESC, te.id DESC LIMIT ?";
+        try {
+            return jdbc.query(sql, enrichedRowMapper, userId, limit);
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
+    }
+
+    public int countByUserId(Long userId) {
+        Integer n = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM timesheet_entries WHERE user_id = ?",
+                Integer.class, userId);
+        return n == null ? 0 : n;
+    }
+
     public List<TimesheetEntry> findByUserId(Long userId) {
         // LEFT JOIN so entries whose job was deleted (job_id set NULL) still
         // appear in history instead of silently vanishing.
