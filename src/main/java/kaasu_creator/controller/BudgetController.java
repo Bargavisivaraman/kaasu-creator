@@ -99,11 +99,11 @@ public class BudgetController {
         // A zero/negative amount silently corrupts the dashboard balance math,
         // and a blank title renders an empty row — reject both with a flash.
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            redirectAttributes.addFlashAttribute("error", "Amount must be greater than zero.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Amount must be greater than zero.");
             return "redirect:/budget";
         }
         if (title == null || title.isBlank()) {
-            redirectAttributes.addFlashAttribute("error", "Please give the expense a title.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Please give the expense a title.");
             return "redirect:/budget";
         }
 
@@ -113,7 +113,7 @@ public class BudgetController {
         }
 
         budgetService.addExpense(userId, title.trim(), normalizedCategory, amount);
-        redirectAttributes.addFlashAttribute("success", "Expense added!");
+        redirectAttributes.addFlashAttribute("successMessage", "Expense added!");
         return "redirect:/budget";
     }
 
@@ -129,11 +129,11 @@ public class BudgetController {
 
         // Same rules as adding: the edit form is the add form pre-filled.
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            redirectAttributes.addFlashAttribute("error", "Amount must be greater than zero.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Amount must be greater than zero.");
             return "redirect:/budget?edit=" + expenseId;
         }
         if (title == null || title.isBlank()) {
-            redirectAttributes.addFlashAttribute("error", "Please give the expense a title.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Please give the expense a title.");
             return "redirect:/budget?edit=" + expenseId;
         }
         String normalizedCategory = category == null ? "" : category.trim();
@@ -144,9 +144,9 @@ public class BudgetController {
         int updated = budgetService.updateExpense(expenseId, userId,
                 title.trim(), normalizedCategory, amount);
         if (updated > 0) {
-            redirectAttributes.addFlashAttribute("success", "Expense updated.");
+            redirectAttributes.addFlashAttribute("successMessage", "Expense updated.");
         } else {
-            redirectAttributes.addFlashAttribute("error", "Expense not found.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Expense not found.");
         }
         return "redirect:/budget";
     }
@@ -189,9 +189,9 @@ public class BudgetController {
         Long userId = currentUserService.requireUserId(authentication);
         int deleted = budgetService.deleteExpense(expenseId, userId);
         if (deleted > 0) {
-            redirectAttributes.addFlashAttribute("success", "Expense deleted.");
+            redirectAttributes.addFlashAttribute("successMessage", "Expense deleted.");
         } else {
-            redirectAttributes.addFlashAttribute("error", "Expense not found.");
+            redirectAttributes.addFlashAttribute("errorMessage", "Expense not found.");
         }
         return "redirect:/budget";
     }

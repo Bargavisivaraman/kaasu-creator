@@ -54,7 +54,7 @@ class BudgetControllerValidationTest {
                         .param("category", "Food")
                         .param("amount", "0"))
                 .andExpect(redirectedUrl("/budget"))
-                .andExpect(flash().attributeExists("error"));
+                .andExpect(flash().attributeExists("errorMessage"));
 
         verify(budgetService, never()).addExpense(any(), any(), any(), any());
     }
@@ -65,7 +65,7 @@ class BudgetControllerValidationTest {
                         .param("title", "Coffee")
                         .param("category", "Food")
                         .param("amount", "-4.50"))
-                .andExpect(flash().attributeExists("error"));
+                .andExpect(flash().attributeExists("errorMessage"));
 
         verify(budgetService, never()).addExpense(any(), any(), any(), any());
     }
@@ -76,7 +76,7 @@ class BudgetControllerValidationTest {
                         .param("title", "   ")
                         .param("category", "Food")
                         .param("amount", "4.50"))
-                .andExpect(flash().attributeExists("error"));
+                .andExpect(flash().attributeExists("errorMessage"));
 
         verify(budgetService, never()).addExpense(any(), any(), any(), any());
     }
@@ -88,7 +88,7 @@ class BudgetControllerValidationTest {
                         .param("category", "Food")
                         .param("amount", "4.50"))
                 .andExpect(redirectedUrl("/budget"))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(flash().attributeExists("successMessage"));
 
         verify(budgetService).addExpense(1L, "Coffee", "Food", new BigDecimal("4.50"));
     }
@@ -102,7 +102,7 @@ class BudgetControllerValidationTest {
                         .param("category", "=HYPERLINK(\"https://evil.example\")")
                         .param("amount", "4.50"))
                 .andExpect(redirectedUrl("/budget"))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(flash().attributeExists("successMessage"));
 
         verify(budgetService).addExpense(1L, "Coffee", "Other", new BigDecimal("4.50"));
     }
@@ -113,7 +113,7 @@ class BudgetControllerValidationTest {
                         .param("title", "Coffee")
                         .param("category", "   ")
                         .param("amount", "4.50"))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(flash().attributeExists("successMessage"));
 
         verify(budgetService).addExpense(1L, "Coffee", "Other", new BigDecimal("4.50"));
     }
@@ -124,7 +124,7 @@ class BudgetControllerValidationTest {
                         .param("title", "Bus pass")
                         .param("category", " Transport ")
                         .param("amount", "25.00"))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(flash().attributeExists("successMessage"));
 
         verify(budgetService).addExpense(1L, "Bus pass", "Transport", new BigDecimal("25.00"));
     }
@@ -170,7 +170,7 @@ class BudgetControllerValidationTest {
                         .param("category", "Food")
                         .param("amount", "5.25"))
                 .andExpect(redirectedUrl("/budget"))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(flash().attributeExists("successMessage"));
 
         verify(budgetService).updateExpense(7L, 1L, "Latte", "Food", new BigDecimal("5.25"));
     }
@@ -183,7 +183,7 @@ class BudgetControllerValidationTest {
                         .param("category", "Food")
                         .param("amount", "0"))
                 .andExpect(redirectedUrl("/budget?edit=7"))
-                .andExpect(flash().attributeExists("error"));
+                .andExpect(flash().attributeExists("errorMessage"));
 
         verify(budgetService, never()).updateExpense(any(), any(), any(), any(), any());
     }
@@ -199,7 +199,7 @@ class BudgetControllerValidationTest {
                         .param("category", "Food")
                         .param("amount", "5.25"))
                 .andExpect(redirectedUrl("/budget"))
-                .andExpect(flash().attributeExists("error"));
+                .andExpect(flash().attributeExists("errorMessage"));
     }
 
     @Test
@@ -212,7 +212,7 @@ class BudgetControllerValidationTest {
                         .param("title", "Latte")
                         .param("category", "=EVIL()")
                         .param("amount", "5.25"))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(flash().attributeExists("successMessage"));
 
         verify(budgetService).updateExpense(7L, 1L, "Latte", "Other", new BigDecimal("5.25"));
     }

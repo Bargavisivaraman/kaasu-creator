@@ -13,11 +13,11 @@
     <!-- ── LEFT: forms + table ── -->
     <div class="budget-left">
 
-        <div th:if="${success}" class="flash flash-ok" style="margin-bottom:18px">
-            <span>✓</span><span th:text="${success}"></span>
+        <div th:if="${successMessage}" class="flash flash-ok" style="margin-bottom:18px">
+            <span>✓</span><span th:text="${successMessage}"></span>
         </div>
-        <div th:if="${error}" class="flash flash-err" style="margin-bottom:18px">
-            <span>✕</span><span th:text="${error}"></span>
+        <div th:if="${errorMessage}" class="flash flash-err" style="margin-bottom:18px">
+            <span>✕</span><span th:text="${errorMessage}"></span>
         </div>
 
         <!-- Edit Expense card: shown when ?edit=<id> names an expense the
