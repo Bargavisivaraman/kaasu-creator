@@ -114,4 +114,28 @@ class RealDataRenderingTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("Food")));
     }
+
+    @Test
+    void jobEditPanel_rendersPrefilledForAnOwnedJob() throws Exception {
+        Long jobId = jdbc.queryForObject(
+                "SELECT id FROM jobs WHERE user_id = ?", Long.class, userId);
+
+        mockMvc.perform(get("/income").param("editJob", String.valueOf(jobId))
+                        .with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("Edit Job")))
+                .andExpect(content().string(Matchers.containsString("action=\"/income/job/edit\"")))
+                .andExpect(content().string(
+                        Matchers.containsString("name=\"jobId\" value=\"" + jobId + "\"")))
+                .andExpect(content().string(Matchers.containsString("Campus library")));
+    }
+
+    @Test
+    void jobEditPanel_isAbsentForAForeignOrUnknownJob() throws Exception {
+        mockMvc.perform(get("/income").param("editJob", "999999")
+                        .with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.not(Matchers.containsString("Edit Job"))))
+                .andExpect(content().string(Matchers.containsString("New Job")));
+    }
 }
