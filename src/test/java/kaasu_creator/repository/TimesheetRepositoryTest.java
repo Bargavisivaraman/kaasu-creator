@@ -101,4 +101,43 @@ class TimesheetRepositoryTest {
         assertThat(summaries.get(0).getTotalHours()).isEqualByComparingTo("8.00");
         assertThat(summaries.get(0).getTotalEarned()).isEqualByComparingTo("160.00");
     }
+
+    private void saveEntryOn(String date, String hours) {
+        repository.save(new TimesheetEntry(null, userId, jobId, Date.valueOf(date),
+                new BigDecimal(hours), "shift", null));
+    }
+
+    @Test
+    void findRecentByUserId_respectsTheLimitNewestFirst() {
+        saveEntryOn("2026-02-01", "1.00");
+        saveEntryOn("2026-02-03", "2.00");
+        saveEntryOn("2026-02-02", "3.00");
+
+        List<TimesheetEntry> recent = repository.findRecentByUserId(userId, 2);
+
+        assertThat(recent).hasSize(2);
+        assertThat(recent.get(0).getWorkDate()).isEqualTo(Date.valueOf("2026-02-03"));
+        assertThat(recent.get(1).getWorkDate()).isEqualTo(Date.valueOf("2026-02-02"));
+        assertThat(recent.get(0).getJobName()).isEqualTo("Barista");
+    }
+
+    @Test
+    void findRecentByUserId_isOwnerScoped() {
+        jdbc.update("INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)",
+                "Other", "other@example.com", "hash");
+        Long otherUserId = jdbc.queryForObject(
+                "SELECT id FROM users WHERE email = ?", Long.class, "other@example.com");
+        saveEntryOn("2026-02-01", "1.00");
+
+        assertThat(repository.findRecentByUserId(otherUserId, 10)).isEmpty();
+    }
+
+    @Test
+    void countByUserId_countsOnlyTheOwnersEntries() {
+        saveEntryOn("2026-02-01", "1.00");
+        saveEntryOn("2026-02-02", "2.00");
+
+        assertThat(repository.countByUserId(userId)).isEqualTo(2);
+        assertThat(repository.countByUserId(999999L)).isZero();
+    }
 }
