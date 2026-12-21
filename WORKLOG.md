@@ -1,5 +1,26 @@
 # Worklog
 
+## 2026-12-21
+
+Eleven commits, working the TODO list end to end. Suite grew from 224 to
+235 tests, all green.
+
+* feat: edit a job's name and hourly wage (6bac8b4)
+* test: cover the job edit endpoint's outcomes (5bb30e5)
+* test: render the job edit panel with a seeded job (cbeb195)
+* refactor: use the app-wide flash attribute names on the budget page (6c8d264)
+* feat: cap the work-history tab at the 100 most recent entries (38f4f2b)
+* test: pin the recent-entries limit, ordering, scoping, and count (5d33aa1)
+* feat: show a six-month spending trend strip on insights (49a174e)
+* test: pin the trend strip's window, order, highlight, and zero guard (4e18d10)
+* test: finish the budget flash rename in the two missed classes (c16cc47)
+* docs: record job editing, the trend strip, the history cap, and the rename
+* docs: this entry and a refreshed TODO list
+
+The flash rename shows why the full suite runs before the day closes: two
+test classes beyond the ones edited alongside the rename still asserted the
+old names, and only the final full run surfaced them.
+
 ## 2026-12-14
 
 Ten commits, again straight off the TODO list. Suite grew from 209 to 224
