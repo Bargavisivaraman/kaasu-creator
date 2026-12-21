@@ -216,4 +216,61 @@ class InsightsControllerTest {
                 .andExpect(model().attribute("trend", "flat"))
                 .andExpect(content().string(Matchers.containsString("No expenses this month yet")));
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void trendStrip_coversSixMonthsOldestFirstWithPercentagesOfTheWindowMax() throws Exception {
+        YearMonth viewed = YearMonth.parse("2026-10");
+
+        when(currentUserService.requireUserId(any())).thenReturn(5L);
+        when(insightsService.getCategorySpending(eq(5L), any())).thenReturn(List.of());
+        when(insightsService.getMonthTotal(eq(5L), any())).thenReturn(BigDecimal.ZERO);
+        when(insightsService.getMonthTotal(5L, viewed)).thenReturn(new BigDecimal("50.00"));
+        when(insightsService.getMonthTotal(5L, YearMonth.parse("2026-07")))
+                .thenReturn(new BigDecimal("200.00"));
+        when(insightsService.getExpenseCount(eq(5L), any())).thenReturn(1);
+
+        MvcResult result = mockMvc.perform(get("/insights").param("month", "2026-10"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        var trendMonths = (List<kaasu_creator.controller.InsightsController.TrendPoint>)
+                result.getModelAndView().getModel().get("trendMonths");
+
+        org.assertj.core.api.Assertions.assertThat(trendMonths).hasSize(6);
+        org.assertj.core.api.Assertions.assertThat(trendMonths.get(0).getMonth())
+                .isEqualTo("2026-05");
+        org.assertj.core.api.Assertions.assertThat(trendMonths.get(5).getMonth())
+                .isEqualTo("2026-10");
+        org.assertj.core.api.Assertions.assertThat(trendMonths.get(5).isCurrent()).isTrue();
+        org.assertj.core.api.Assertions.assertThat(trendMonths.get(4).isCurrent()).isFalse();
+        // 2026-07 is the window max (100%); the viewed month is a quarter of it.
+        org.assertj.core.api.Assertions.assertThat(trendMonths.get(2).getPercentOfMax())
+                .isEqualTo(100);
+        org.assertj.core.api.Assertions.assertThat(trendMonths.get(5).getPercentOfMax())
+                .isEqualTo(25);
+        org.assertj.core.api.Assertions.assertThat(trendMonths.get(0).getPercentOfMax())
+                .isZero();
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void trendStrip_handlesAnAllZeroWindowWithoutDividing() throws Exception {
+        when(currentUserService.requireUserId(any())).thenReturn(5L);
+        when(insightsService.getCategorySpending(eq(5L), any())).thenReturn(List.of());
+        when(insightsService.getMonthTotal(eq(5L), any())).thenReturn(BigDecimal.ZERO);
+        when(insightsService.getExpenseCount(eq(5L), any())).thenReturn(0);
+
+        MvcResult result = mockMvc.perform(get("/insights"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        var trendMonths = (List<kaasu_creator.controller.InsightsController.TrendPoint>)
+                result.getModelAndView().getModel().get("trendMonths");
+
+        org.assertj.core.api.Assertions.assertThat(trendMonths).hasSize(6);
+        org.assertj.core.api.Assertions.assertThat(trendMonths)
+                .allSatisfy(point -> org.assertj.core.api.Assertions
+                        .assertThat(point.getPercentOfMax()).isZero());
+    }
 }
