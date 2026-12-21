@@ -41,7 +41,7 @@ class BudgetControllerSecurityTest {
 
         mockMvc.perform(post("/budget/delete").param("expenseId", "5"))
                 .andExpect(redirectedUrl("/budget"))
-                .andExpect(flash().attributeExists("success"));
+                .andExpect(flash().attributeExists("successMessage"));
     }
 
     @Test
@@ -52,6 +52,6 @@ class BudgetControllerSecurityTest {
 
         mockMvc.perform(post("/budget/delete").param("expenseId", "5"))
                 .andExpect(redirectedUrl("/budget"))
-                .andExpect(flash().attributeExists("error"));
+                .andExpect(flash().attributeExists("errorMessage"));
     }
 }

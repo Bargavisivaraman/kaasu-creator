@@ -55,7 +55,7 @@ class FlashMessageRenderingTest {
 
     @Test
     void budgetPage_rendersExpenseErrorFlash() throws Exception {
-        mockMvc.perform(get("/budget").with(user(EMAIL)).flashAttr("error", "Expense not found."))
+        mockMvc.perform(get("/budget").with(user(EMAIL)).flashAttr("errorMessage", "Expense not found."))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("Expense not found.")));
     }
