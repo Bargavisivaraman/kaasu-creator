@@ -34,6 +34,9 @@ import kaasu_creator.util.Csv;
 public class InsightsController {
 
     private static final BigDecimal HUNDRED = new BigDecimal("100");
+    private static final DateTimeFormatter TREND_LABEL =
+            DateTimeFormatter.ofPattern("MMM");
+
     private static final DateTimeFormatter MONTH_LABEL =
             DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
 
@@ -90,6 +93,29 @@ public class InsightsController {
         } else if (thisMonthTotal.signum() > 0) {
             trend = "up";
         }
+
+        // Six-month trend strip: totals for the viewed month and the five
+        // before it, oldest first. Bar heights are percentages of the
+        // window's biggest month, like the category bars.
+        List<TrendPoint> trendMonths = new java.util.ArrayList<>();
+        BigDecimal windowMax = BigDecimal.ZERO;
+        for (int i = 5; i >= 0; i--) {
+            YearMonth m = thisMonth.minusMonths(i);
+            BigDecimal total = m.equals(thisMonth) ? thisMonthTotal
+                    : (m.equals(lastMonth) ? lastMonthTotal
+                    : insightsService.getMonthTotal(userId, m));
+            if (total.compareTo(windowMax) > 0) {
+                windowMax = total;
+            }
+            trendMonths.add(new TrendPoint(m.format(TREND_LABEL), m.toString(), total,
+                    m.equals(thisMonth)));
+        }
+        for (TrendPoint point : trendMonths) {
+            point.percentOfMax = windowMax.signum() > 0
+                    ? point.total.multiply(HUNDRED).divide(windowMax, 0, RoundingMode.HALF_UP).intValue()
+                    : 0;
+        }
+        model.addAttribute("trendMonths", trendMonths);
 
         model.addAttribute("monthLabel", thisMonth.format(MONTH_LABEL));
         model.addAttribute("categorySpends", categorySpends);
@@ -153,5 +179,27 @@ public class InsightsController {
         } catch (DateTimeParseException e) {
             return currentMonth;
         }
+    }
+
+    /** One month of the trend strip; fields read by Thymeleaf via getters. */
+    public static final class TrendPoint {
+        private final String label;
+        private final String month;
+        private final BigDecimal total;
+        private final boolean current;
+        private int percentOfMax;
+
+        TrendPoint(String label, String month, BigDecimal total, boolean current) {
+            this.label = label;
+            this.month = month;
+            this.total = total;
+            this.current = current;
+        }
+
+        public String getLabel() { return label; }
+        public String getMonth() { return month; }
+        public BigDecimal getTotal() { return total; }
+        public boolean isCurrent() { return current; }
+        public int getPercentOfMax() { return percentOfMax; }
     }
 }

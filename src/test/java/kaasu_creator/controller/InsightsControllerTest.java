@@ -48,6 +48,7 @@ class InsightsControllerTest {
         when(insightsService.getCategorySpending(5L, thisMonth)).thenReturn(List.of(
                 new CategorySpend("Food", new BigDecimal("123.45")),
                 new CategorySpend("Transport", new BigDecimal("41.15"))));
+        when(insightsService.getMonthTotal(eq(5L), any())).thenReturn(BigDecimal.ZERO);
         when(insightsService.getMonthTotal(5L, thisMonth)).thenReturn(new BigDecimal("164.60"));
         when(insightsService.getMonthTotal(5L, lastMonth)).thenReturn(new BigDecimal("100.00"));
         when(insightsService.getExpenseCount(eq(5L), eq(thisMonth))).thenReturn(7);
@@ -84,6 +85,7 @@ class InsightsControllerTest {
         when(currentUserService.requireUserId(any())).thenReturn(5L);
         when(insightsService.getCategorySpending(5L, thisMonth)).thenReturn(List.of(
                 new CategorySpend("Food", new BigDecimal("50.00"))));
+        when(insightsService.getMonthTotal(eq(5L), any())).thenReturn(BigDecimal.ZERO);
         when(insightsService.getMonthTotal(5L, thisMonth)).thenReturn(new BigDecimal("50.00"));
         when(insightsService.getMonthTotal(5L, thisMonth.minusMonths(1))).thenReturn(BigDecimal.ZERO);
         when(insightsService.getExpenseCount(eq(5L), eq(thisMonth))).thenReturn(1);
@@ -104,6 +106,7 @@ class InsightsControllerTest {
         when(currentUserService.requireUserId(any())).thenReturn(5L);
         when(insightsService.getCategorySpending(5L, october)).thenReturn(List.of(
                 new CategorySpend("Bills", new BigDecimal("80.00"))));
+        when(insightsService.getMonthTotal(eq(5L), any())).thenReturn(BigDecimal.ZERO);
         when(insightsService.getMonthTotal(5L, october)).thenReturn(new BigDecimal("80.00"));
         when(insightsService.getMonthTotal(5L, september)).thenReturn(new BigDecimal("40.00"));
         when(insightsService.getExpenseCount(5L, october)).thenReturn(2);
@@ -163,6 +166,7 @@ class InsightsControllerTest {
         when(insightsService.getCategorySpending(5L, october)).thenReturn(List.of(
                 new CategorySpend("Food", new BigDecimal("123.45")),
                 new CategorySpend("Bills", new BigDecimal("80.00"))));
+        when(insightsService.getMonthTotal(eq(5L), any())).thenReturn(BigDecimal.ZERO);
         when(insightsService.getMonthTotal(5L, october)).thenReturn(new BigDecimal("203.45"));
 
         mockMvc.perform(get("/insights/export").param("month", "2026-10"))
