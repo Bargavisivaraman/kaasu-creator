@@ -253,4 +253,73 @@ class IncomeControllerValidationTest {
                 .andExpect(redirectedUrl("/income"))
                 .andExpect(flash().attributeExists("errorMessage"));
     }
+
+    @Test
+    void editJob_updatesNameAndWageKeepingNotes() throws Exception {
+        auth();
+        kaasu_creator.model.Job job = new kaasu_creator.model.Job(
+                7L, 1L, "Barista", new java.math.BigDecimal("15.00"),
+                "weekend shifts", null);
+        when(jobService.getJobByIdAndUser(7L, 1L))
+                .thenReturn(java.util.Optional.of(job));
+        when(jobService.updateJob(job)).thenReturn(1);
+
+        mockMvc.perform(post("/income/job/edit")
+                        .param("jobId", "7")
+                        .param("jobName", "  Head barista  ")
+                        .param("hourlyWage", "17.50"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attribute("activeTab", "jobs"))
+                .andExpect(flash().attributeExists("successMessage"));
+
+        verify(jobService).updateJob(job);
+        org.assertj.core.api.Assertions.assertThat(job.getJobName()).isEqualTo("Head barista");
+        org.assertj.core.api.Assertions.assertThat(job.getHourlyWage())
+                .isEqualByComparingTo("17.50");
+        org.assertj.core.api.Assertions.assertThat(job.getNotes()).isEqualTo("weekend shifts");
+    }
+
+    @Test
+    void editJob_rejectsABlankNameAndReturnsToThePanel() throws Exception {
+        auth();
+
+        mockMvc.perform(post("/income/job/edit")
+                        .param("jobId", "7")
+                        .param("jobName", "   ")
+                        .param("hourlyWage", "17.50"))
+                .andExpect(redirectedUrl("/income?editJob=7"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        verify(jobService, org.mockito.Mockito.never()).updateJob(any());
+    }
+
+    @Test
+    void editJob_rejectsANegativeWage() throws Exception {
+        auth();
+
+        mockMvc.perform(post("/income/job/edit")
+                        .param("jobId", "7")
+                        .param("jobName", "Barista")
+                        .param("hourlyWage", "-1"))
+                .andExpect(redirectedUrl("/income?editJob=7"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        verify(jobService, org.mockito.Mockito.never()).updateJob(any());
+    }
+
+    @Test
+    void editJob_flashesNotFoundForAForeignOrUnknownJob() throws Exception {
+        auth();
+        when(jobService.getJobByIdAndUser(99L, 1L))
+                .thenReturn(java.util.Optional.empty());
+
+        mockMvc.perform(post("/income/job/edit")
+                        .param("jobId", "99")
+                        .param("jobName", "Barista")
+                        .param("hourlyWage", "17.50"))
+                .andExpect(redirectedUrl("/income"))
+                .andExpect(flash().attributeExists("errorMessage"));
+
+        verify(jobService, org.mockito.Mockito.never()).updateJob(any());
+    }
 }
